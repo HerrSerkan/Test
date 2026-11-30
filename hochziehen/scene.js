@@ -6,6 +6,10 @@ window.DURATION = 16.5;
 const { ramp, clamp, lerp, back, easeOut, easeIO, keys, rr } = NB;
 const cv = document.getElementById("c");
 const ctx = cv.getContext("2d");
+// Sprache: hochziehen_en/scene.html setzt window.LANG = "en" (englische Fassung)
+const TXT = window.LANG === "en"
+  ? { t1: ["NOT EVERYONE WANTS", "YOU TO MAKE IT."], t2: ["PULL UP", "THE ONE WHO DOES."], go: "YOU CAN DO IT!", come: "COME ON UP!", miss: "NOOO!" }
+  : { t1: ["NICHT JEDER WILL,", "DASS DU ES SCHAFFST."], t2: ["ZIEH DEN HOCH,", "DER AN DICH GLAUBT."], go: "DU SCHAFFST DAS!", come: "KOMM HOCH!", miss: "MIST!" };
 
 const TITLE_Y = 450, TOP = 760, FLOOR = 1480, WALL = 720, LWALL = 130;
 const CLIMB = [1.6, 6.6], ALERT = 2.5, STACK = [3.0, 4.2], GRAB = [4.2, 4.9], FALL = 4.9, SUMMIT = 6.6;
@@ -115,9 +119,9 @@ function title(t) {
     ctx.strokeText(l2, 0, 64); ctx.fillStyle = "#f4c430"; ctx.fillText(l2, 0, 64);
     ctx.restore();
   };
-  if (a > 0) { ctx.globalAlpha = a; draw("NICHT JEDER WILL,", "DASS DU ES SCHAFFST.", 1); }
+  if (a > 0) { ctx.globalAlpha = a; draw(TXT.t1[0], TXT.t1[1], 1); }
   const b = ramp(t, SW + 0.1, SW + 0.4);
-  if (b > 0) { ctx.globalAlpha = clamp(b * 2); draw("ZIEH DEN HOCH,", "DER AN DICH GLAUBT.", back(b)); }
+  if (b > 0) { ctx.globalAlpha = clamp(b * 2); draw(TXT.t2[0], TXT.t2[1], back(b)); }
   ctx.restore();
 }
 
@@ -223,9 +227,9 @@ window.renderFrame = function (t) {
   const a2 = ramp(t, ALERT2, ALERT2 + 0.1) * (1 - ramp(t, ALERT2 + 0.7, ALERT2 + 0.9));
   crowd.forEach(c => { marks(c.cx, c.cy - 190, a1); marks(c.cx, c.cy - 190, a2); });
   // Sprechblasen
-  bubble(["DU SCHAFFST DAS!"], 470, FLOOR - 270, FRIEND_X, FLOOR - 175, ramp(t, 0.1, 0.3) * (1 - ramp(t, 1.4, 1.6)), 30, true);
-  bubble(["KOMM HOCH!"], 560, TOP - 120, hx - 30, TOP - 120, ramp(t, ROPE + 0.2, ROPE + 0.4) * (1 - ramp(t, PULL[0], PULL[0] + 0.2)), 28, true);
-  bubble(["MIST!"], 420, FLOOR - 270, 470, FLOOR - 180, ramp(t, YANK + 0.7, YANK + 0.9) * (1 - ramp(t, 16.0, 16.3)), 32, false);
+  bubble([TXT.go], 470, FLOOR - 270, FRIEND_X, FLOOR - 175, ramp(t, 0.1, 0.3) * (1 - ramp(t, 1.4, 1.6)), 30, true);
+  bubble([TXT.come], 560, TOP - 120, hx - 30, TOP - 120, ramp(t, ROPE + 0.2, ROPE + 0.4) * (1 - ramp(t, PULL[0], PULL[0] + 0.2)), 28, true);
+  bubble([TXT.miss], 420, FLOOR - 270, 470, FLOOR - 180, ramp(t, YANK + 0.7, YANK + 0.9) * (1 - ramp(t, 16.0, 16.3)), 32, false);
   // Abschluss: Herz zwischen beiden
   const hk = ramp(t, 15.0, 15.3);
   if (hk > 0) NB.heart((hx + fx) / 2, TOP - 200 - Math.sin(t * 3) * 4, 1.0 * back(hk), 1);
