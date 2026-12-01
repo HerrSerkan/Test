@@ -36,7 +36,8 @@
   };
 
   // ---------------------------------------------------------------- Figur
-  const BODY = "#efe8dd", SHADE = "#d6ccbd", ARM = "#cfc8bd", INK = "#3a3230";
+  let BODY = "#efe8dd", SHADE = "#d6ccbd", ARM = "#cfc8bd";
+  const INK = "#3a3230", DEF = ["#efe8dd", "#d6ccbd", "#cfc8bd"];
   NB.INK = INK;
   function eyes(kind, side) {
     const c = NB.ctx, lx = -22, rx = 22, y = -6;
@@ -96,6 +97,7 @@
   }
   // Figur: Füße bei (x, y). o: {lean, aR, aL (Grad, 0 = hängt; negativ = hinter dem Körper), face, side, s, walk, t, sit, badge, goose, tint}
   NB.blob = function (x, y, o = {}) {
+    [BODY, SHADE, ARM] = o.col || DEF;      // optional eigene Farben [Körper, Schatten, Arme]
     const c = NB.ctx, t = o.t || 0, s = o.s || 1;
     c.save();
     c.translate(x, y); c.scale(s, s);
