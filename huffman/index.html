@@ -1,0 +1,542 @@
+<title>Huffman-Werkstatt</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: Steuerleiste oben, Baum als Bühne links, Häufigkeit + Wörterbuch rechts, Lochstreifen darunter */
+:root {
+  --bg: #EDF1F5;
+  --surface: #FFFFFF;
+  --ink: #13202E;
+  --muted: #5A6A7B;
+  --line: #CAD4DF;
+  --accent: #2350D8;
+  --accent-soft: #DCE4FA;
+  --hot: #D9681A;
+  --hot-soft: #FBE5D3;
+  --chip-s: 72%;
+  --chip-l: 66%;
+  --chip-ink: #101820;
+  --tape: #F4E9C8;
+  --tape-ink: #4A3F22;
+  --f-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0D131A; --surface: #161F29; --ink: #E5ECF3; --muted: #93A3B4; --line: #2B3949;
+    --accent: #7F9CFF; --accent-soft: #1E2A4A; --hot: #F2A05B; --hot-soft: #3A2716;
+    --chip-l: 60%; --tape: #3A3322; --tape-ink: #E9DDB8; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0D131A; --surface: #161F29; --ink: #E5ECF3; --muted: #93A3B4; --line: #2B3949;
+  --accent: #7F9CFF; --accent-soft: #1E2A4A; --hot: #F2A05B; --hot-soft: #3A2716;
+  --chip-l: 60%; --tape: #3A3322; --tape-ink: #E9DDB8; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 24px 48px;
+}
+.wrap { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+h1, h2 { font-family: var(--f-display); margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(26px, 4vw, 38px); letter-spacing: -0.01em; }
+h1 span { color: var(--accent); }
+h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; }
+.lede { color: var(--muted); max-width: 65ch; margin: 6px 0 0; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; min-width: 0; }
+
+/* Eingabe */
+form { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+input[type=text] {
+  flex: 1 1 220px; min-width: 0; font: 600 18px var(--f-mono); letter-spacing: 0.06em; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink);
+}
+button, select {
+  font: 600 14px var(--f-body); border-radius: 8px; border: 1px solid var(--line); background: var(--surface);
+  color: var(--ink); padding: 9px 14px; cursor: pointer;
+}
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+:root[data-theme="dark"] button.primary { color: #0D131A; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) button.primary { color: #0D131A; } }
+button:disabled { opacity: .4; cursor: default; }
+button:focus-visible, select:focus-visible, input:focus-visible, .phase:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.examples { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); }
+.examples button { font: 500 12px var(--f-mono); padding: 4px 9px; border-radius: 999px; }
+
+/* Ablauf */
+.phases { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 0; }
+.phase {
+  font: 600 12px var(--f-body); padding: 6px 10px; border-radius: 999px; border: 1px solid var(--line);
+  color: var(--muted); background: transparent; cursor: pointer;
+}
+.phase b { font-family: var(--f-mono); margin-right: 4px; }
+.phase.done { color: var(--ink); }
+.phase.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.controls .count { font: 500 13px var(--f-mono); color: var(--muted); margin-left: auto; font-variant-numeric: tabular-nums; }
+.explain { font-size: 16px; min-height: 3em; max-width: 75ch; margin: 0; }
+.explain strong { color: var(--accent); }
+.explain .hot { color: var(--hot); font-weight: 600; }
+
+/* Wort-Kacheln */
+.word { display: flex; flex-wrap: wrap; gap: 6px; }
+.tile { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.tile .ch {
+  width: 36px; height: 40px; display: grid; place-items: center; border-radius: 7px;
+  font: 600 19px var(--f-mono); border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+  transition: background .4s, color .4s;
+}
+.tile .cd { font: 500 11px var(--f-mono); color: var(--accent); min-height: 1.4em; }
+
+/* Bühne */
+.main { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 18px; align-items: start; }
+@media (max-width: 900px) { .main { grid-template-columns: minmax(0, 1fr); } }
+.stage { display: flex; flex-direction: column; gap: 14px; }
+.svgbox { overflow-x: auto; border-radius: 8px; background: var(--bg); }
+svg#tree { display: block; width: 100%; height: auto; margin: 0 auto; }
+svg text { font-family: var(--f-mono); }
+.side { display: flex; flex-direction: column; gap: 18px; }
+
+/* Häufigkeit */
+.bars { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.bar { display: grid; grid-template-columns: 26px 1fr 28px; gap: 8px; align-items: center; font: 500 13px var(--f-mono); }
+.bar .sw { width: 26px; height: 24px; border-radius: 5px; display: grid; place-items: center; color: var(--chip-ink); font-weight: 600; }
+.bar .track { height: 10px; background: var(--bg); border-radius: 5px; overflow: hidden; }
+.bar .fill { height: 100%; border-radius: 5px; transition: width .6s; }
+.bar .n { text-align: right; font-variant-numeric: tabular-nums; }
+.placeholder { color: var(--muted); font-size: 13px; margin: 10px 0 0; }
+
+/* Wörterbuch */
+table { width: 100%; border-collapse: collapse; margin-top: 8px; font-variant-numeric: tabular-nums; }
+th { text-align: left; font: 600 11px var(--f-body); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 6px 4px; border-bottom: 1px solid var(--line); }
+td { padding: 6px 4px; border-bottom: 1px solid var(--line); font: 500 14px var(--f-mono); }
+tr[data-c] { cursor: pointer; animation: rowin .4s both; }
+tr[data-c].hl td { background: var(--accent-soft); }
+td .sw { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 5px; color: var(--chip-ink); font-weight: 600; }
+td.code { color: var(--accent); font-weight: 600; letter-spacing: .08em; }
+@keyframes rowin { from { opacity: 0; transform: translateY(4px); } }
+
+/* Lochstreifen */
+.tape-wrap { overflow-x: auto; }
+.tape { display: flex; flex-wrap: wrap; gap: 0; background: var(--tape); border-radius: 4px; padding: 10px 8px; margin-top: 10px; row-gap: 10px; }
+.grp { display: flex; flex-direction: column; align-items: center; padding: 0 3px; cursor: pointer; border-radius: 4px; }
+.grp.hl { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.grp .holes { display: flex; gap: 3px; }
+.hole { width: 16px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.hole i { display: block; width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid var(--tape-ink); opacity: .35; }
+.hole.b1 i { background: var(--bg); opacity: 1; border-color: var(--tape-ink); box-shadow: inset 0 1px 2px rgba(0,0,0,.35); }
+.hole em { display: block; width: 5px; height: 5px; border-radius: 50%; background: var(--tape-ink); opacity: .3; }
+.hole span { font: 600 10px var(--f-mono); color: var(--tape-ink); }
+.grp .lbl { margin-top: 4px; font: 600 11px var(--f-mono); padding: 0 5px; border-radius: 3px; color: var(--chip-ink); }
+.bits { font: 500 13px var(--f-mono); word-break: break-all; color: var(--muted); margin: 10px 0 0; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 14px; }
+.stat { border-top: 2px solid var(--line); padding-top: 6px; }
+.stat b { display: block; font: 700 22px var(--f-display); font-variant-numeric: tabular-nums; }
+.stat span { font-size: 12px; color: var(--muted); }
+.stat.win { border-color: var(--accent); }
+.stat.win b { color: var(--accent); }
+.hint { font-size: 12px; color: var(--muted); margin: 6px 0 0; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Huffman-<span>Werkstatt</span></h1>
+    <p class="lede">Gib ein Wort ein und schau zu, wie die Huffman-Kodierung daraus Schritt für Schritt einen Binärbaum baut. Am Ende steht ein Wörterbuch mit dem Bit-Code jedes Zeichens.</p>
+  </header>
+
+  <section class="card" aria-label="Eingabe">
+    <form id="form">
+      <label for="word" class="sr" hidden>Wort</label>
+      <input id="word" type="text" maxlength="40" value="ABRAKADABRA" autocomplete="off" spellcheck="false" aria-label="Wort">
+      <button class="primary" type="submit">Kodieren</button>
+    </form>
+    <div class="examples" style="margin-top:10px">Beispiele:
+      <button type="button" data-ex="ABRAKADABRA">ABRAKADABRA</button>
+      <button type="button" data-ex="MISSISSIPPI">MISSISSIPPI</button>
+      <button type="button" data-ex="ERDBEERMARMELADE">ERDBEERMARMELADE</button>
+      <button type="button" data-ex="HALLO WELT">HALLO WELT</button>
+      <button type="button" data-ex="BANANE">BANANE</button>
+    </div>
+  </section>
+
+  <section class="card" aria-label="Ablauf" style="display:flex;flex-direction:column;gap:12px">
+    <ol class="phases" id="phases"></ol>
+    <p class="explain" id="explain" aria-live="polite"></p>
+    <div class="controls">
+      <button type="button" id="prev" aria-label="Zurück">◀ Zurück</button>
+      <button type="button" id="play" class="primary">▶ Abspielen</button>
+      <button type="button" id="next" aria-label="Weiter">Weiter ▶</button>
+      <select id="speed" aria-label="Tempo">
+        <option value="2600">Langsam</option>
+        <option value="1600" selected>Normal</option>
+        <option value="800">Schnell</option>
+      </select>
+      <span class="count" id="count"></span>
+    </div>
+  </section>
+
+  <div class="main">
+    <section class="card stage" aria-label="Baum">
+      <h2>Das Wort</h2>
+      <div class="word" id="wordtiles"></div>
+      <h2 id="stagetitle">Warteschlange &amp; Baum</h2>
+      <div class="svgbox"><svg id="tree" role="img" aria-label="Huffman-Baum"></svg></div>
+      <p class="hint" id="treehint">Kreise sind zusammengefügte Knoten mit ihrer Summe. Linke Kante = 0, rechte Kante = 1.</p>
+    </section>
+
+    <aside class="side">
+      <section class="card" aria-label="Häufigkeit">
+        <h2>Häufigkeit</h2>
+        <div id="freq"></div>
+      </section>
+      <section class="card" aria-label="Wörterbuch">
+        <h2>Wörterbuch</h2>
+        <div id="dict"></div>
+      </section>
+    </aside>
+  </div>
+
+  <section class="card" aria-label="Kodiertes Wort">
+    <h2>Kodiert als Lochstreifen</h2>
+    <div id="tape"></div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const SP = 64, TG = 24, G = 82, M = 44;
+  const PHASES = [
+    ["wort", "Wort"], ["zaehlen", "Zählen"], ["queue", "Sortieren"], ["merge", "Verbinden"],
+    ["baum", "Baum"], ["dict", "Wörterbuch"], ["code", "Kodieren"]
+  ];
+  const TD = new Set(["baum", "dict", "code"]);
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const $ = id => document.getElementById(id);
+  const svg = $("tree");
+
+  let model = null, cur = 0, pos = {}, raf = 0, timer = 0, playing = false, hl = null;
+
+  const show = c => c === " " ? "␣" : c;
+  const esc = s => String(s).replace(/[&<>"]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]));
+  const chip = c => `hsl(${model.hue[c]} var(--chip-s) var(--chip-l))`;
+
+  function build(word) {
+    const chars = Array.from(word);
+    const freq = new Map();
+    chars.forEach(c => freq.set(c, (freq.get(c) || 0) + 1));
+    const nodes = {}; let ord = 0;
+    const leaves = [...freq.entries()].map(([c, f]) => {
+      const n = { id: "n" + ord, c, f, leaf: true, ord: ord++, h: 0, label: show(c) };
+      nodes[n.id] = n; return n;
+    });
+    const hue = {};
+    leaves.forEach((n, i) => hue[n.c] = Math.round((i * 137.508 + 205) % 360));
+    const cmp = (a, b) => a.f - b.f || a.ord - b.ord;
+    const ids = a => a.map(n => n.id);
+    const steps = [];
+    steps.push({ ph: "wort", forest: [] });
+    steps.push({ ph: "zaehlen", forest: ids(leaves) });
+    let q = [...leaves].sort(cmp);
+    steps.push({ ph: "queue", forest: ids(q) });
+    const total = leaves.length - 1; let k = 0;
+    while (q.length > 1) {
+      k++;
+      const [a, b] = q;
+      steps.push({ ph: "merge", sub: "pick", forest: ids(q), pick: [a.id, b.id], k, total });
+      const n = { id: "n" + ord, f: a.f + b.f, l: a, r: b, ord: ord++, h: 1 + Math.max(a.h, b.h), label: a.label + b.label };
+      a.parent = n; b.parent = n; nodes[n.id] = n;
+      q = [...q.slice(2), n].sort(cmp);
+      steps.push({ ph: "merge", sub: "join", forest: ids(q), neu: n.id, kids: [a.id, b.id], k, total });
+    }
+    const root = q[0];
+    ["baum", "dict", "code"].forEach(ph => steps.push({ ph, forest: [root.id] }));
+    const code = {}, leafOf = {};
+    (function walk(n, p) {
+      if (n.leaf) { code[n.c] = p || "0"; leafOf[n.c] = n; return; }
+      walk(n.l, p + "0"); walk(n.r, p + "1");
+    })(root, "");
+    const L = leaves.length, H = root.h;
+    const W = 2 * M + Math.max(0, L - 1) * (SP + TG);
+    const VH = 2 * M + H * G + 30;
+    return { word, chars, freq, nodes, leaves, root, steps, code, leafOf, hue, W, VH, H };
+  }
+
+  function layout(step) {
+    const out = {}, td = TD.has(step.ph);
+    let x = 0;
+    step.forest.forEach((rid, ti) => {
+      if (ti > 0) x += TG;
+      (function place(n, depth) {
+        const y = td ? M + depth * G : M + (model.H - n.h) * G;
+        if (n.leaf) { out[n.id] = { x, y, o: 1 }; x += SP; return; }
+        place(n.l, depth + 1); place(n.r, depth + 1);
+        out[n.id] = { x: (out[n.l.id].x + out[n.r.id].x) / 2, y, o: 1 };
+      })(model.nodes[rid], 0);
+    });
+    const width = Math.max(0, x - SP), off = (model.W - width) / 2;
+    for (const id in out) out[id].x += off;
+    return out;
+  }
+
+  function pathSet() {
+    const s = new Set();
+    if (!hl || !TD.has(model.steps[cur].ph)) return s;
+    let n = model.leafOf[hl];
+    while (n) { s.add(n.id); n = n.parent; }
+    return s;
+  }
+
+  function draw() {
+    const step = model.steps[cur];
+    const td = TD.has(step.ph);
+    const pick = new Set(step.pick || []);
+    const neu = step.neu, kids = new Set(step.kids || []);
+    const path = pathSet();
+    let e = "", lbl = "", nd = "";
+    for (const id in pos) {
+      const n = model.nodes[id], p = pos[id];
+      if (n.leaf || p.o < 0.01) continue;
+      [[n.l, "0"], [n.r, "1"]].forEach(([c, bit]) => {
+        const q = pos[c.id]; if (!q) return;
+        const o = Math.min(p.o, q.o);
+        const on = path.has(c.id);
+        e += `<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" stroke="${on ? "var(--accent)" : "var(--muted)"}" stroke-width="${on ? 4 : 2}" stroke-linecap="round" opacity="${o * (on ? 1 : 0.75)}"/>`;
+        const mx = p.x + (q.x - p.x) * 0.42, my = p.y + (q.y - p.y) * 0.42;
+        lbl += `<g opacity="${o}"><circle cx="${mx}" cy="${my}" r="10" fill="${on ? "var(--accent)" : "var(--surface)"}" stroke="${on ? "var(--accent)" : "var(--line)"}"/>` +
+          `<text x="${mx}" y="${my + 4}" text-anchor="middle" font-size="12" font-weight="600" fill="${on ? "var(--surface)" : "var(--ink)"}">${bit}</text></g>`;
+      });
+    }
+    for (const id in pos) {
+      const n = model.nodes[id], p = pos[id];
+      if (p.o < 0.01) continue;
+      const isPick = pick.has(id), isNew = id === neu, isKid = kids.has(id), on = path.has(id);
+      const ring = isPick ? "var(--hot)" : (isNew || on) ? "var(--accent)" : null;
+      if (n.leaf) {
+        nd += `<g data-c="${esc(n.c)}" opacity="${p.o}" style="cursor:${td ? "pointer" : "default"}">`;
+        if (ring) nd += `<rect x="${p.x - 27}" y="${p.y - 27}" width="54" height="54" rx="13" fill="none" stroke="${ring}" stroke-width="3"/>`;
+        nd += `<rect x="${p.x - 22}" y="${p.y - 22}" width="44" height="44" rx="10" style="fill:${chip(n.c)}" stroke="${isKid ? "var(--accent)" : "none"}" stroke-width="2"/>` +
+          `<text x="${p.x}" y="${p.y + 7}" text-anchor="middle" font-size="20" font-weight="600" fill="var(--chip-ink)">${esc(show(n.c))}</text>` +
+          `<circle cx="${p.x + 21}" cy="${p.y - 21}" r="10" fill="var(--surface)" stroke="var(--line)"/>` +
+          `<text x="${p.x + 21}" y="${p.y - 17}" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ink)">${n.f}</text>`;
+        if (step.ph === "dict" || step.ph === "code")
+          nd += `<text x="${p.x}" y="${p.y + 42}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--accent)" letter-spacing="1">${model.code[n.c]}</text>`;
+        nd += `</g>`;
+      } else {
+        nd += `<g opacity="${p.o}">`;
+        if (ring) nd += `<circle cx="${p.x}" cy="${p.y}" r="23" fill="none" stroke="${ring}" stroke-width="3"/>`;
+        nd += `<circle cx="${p.x}" cy="${p.y}" r="18" fill="${isNew ? "var(--accent-soft)" : "var(--surface)"}" stroke="${on ? "var(--accent)" : "var(--ink)"}" stroke-width="2"/>` +
+          `<text x="${p.x}" y="${p.y + 5}" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ink)">${n.f}</text></g>`;
+      }
+    }
+    let extra = "";
+    if (step.ph === "wort") {
+      extra = `<text x="${model.W / 2}" y="${model.VH / 2}" text-anchor="middle" font-size="15" fill="var(--muted)">Noch kein Baum. Drücke „Weiter“ zum Zählen.</text>`;
+    }
+    if (step.ph === "queue" || step.ph === "merge") {
+      const y = M + model.H * G + 46;
+      extra = `<text x="${M - 22}" y="${y}" font-size="11" fill="var(--muted)">seltenstes ← Warteschlange → häufigstes</text>`;
+    }
+    svg.innerHTML = e + lbl + nd + extra;
+  }
+
+  function goTo(i, instant) {
+    i = Math.max(0, Math.min(model.steps.length - 1, i));
+    const prevStep = model.steps[cur];
+    cur = i;
+    const step = model.steps[i];
+    const tgt = layout(step);
+    const from = {}, to = {};
+    const all = new Set([...Object.keys(pos), ...Object.keys(tgt)]);
+    all.forEach(id => {
+      const n = model.nodes[id];
+      if (tgt[id]) {
+        to[id] = tgt[id];
+        if (pos[id] && pos[id].o > 0.01) from[id] = { ...pos[id] };
+        else if (!n.leaf && tgt[n.l.id] && tgt[n.r.id] && pos[n.l.id] && pos[n.r.id]) {
+          from[id] = { x: (pos[n.l.id].x + pos[n.r.id].x) / 2, y: Math.max(pos[n.l.id].y, pos[n.r.id].y), o: 0 };
+        } else from[id] = { x: tgt[id].x, y: tgt[id].y + 24, o: 0 };
+      } else if (pos[id]) {
+        from[id] = { ...pos[id] }; to[id] = { ...pos[id], o: 0 };
+      }
+    });
+    cancelAnimationFrame(raf);
+    const dur = (instant || reduced) ? 0 : 750, t0 = performance.now();
+    const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const frame = now => {
+      const t = dur ? Math.min(1, (now - t0) / dur) : 1, k = ease(t);
+      pos = {};
+      for (const id in to) {
+        const a = from[id], b = to[id];
+        pos[id] = { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, o: a.o + (b.o - a.o) * k };
+      }
+      draw();
+      if (t < 1) raf = requestAnimationFrame(frame);
+      else for (const id in pos) if (pos[id].o < 0.01) delete pos[id];
+    };
+    raf = requestAnimationFrame(frame);
+    renderPanels();
+  }
+
+  function phaseIndex(ph) { return PHASES.findIndex(p => p[0] === ph); }
+
+  function explain(step) {
+    const m = model, n = m.chars.length, nb = n * 8;
+    const nd = id => m.nodes[id];
+    const name = x => `<strong>„${esc(x.label)}“ (${x.f})</strong>`;
+    switch (step.ph) {
+      case "wort": return `Das Wort <strong>„${esc(m.word)}“</strong> hat ${n} Zeichen. Mit normalen 8 Bit pro Zeichen braucht es ${n} · 8 = <strong>${nb} Bit</strong>. Huffman gibt häufigen Zeichen kürzere Codes.`;
+      case "zaehlen": return `Zuerst wird gezählt, wie oft jedes Zeichen vorkommt. Es gibt <strong>${m.leaves.length} verschiedene Zeichen</strong>. Jedes wird ein Blatt; die Zahl am Blatt ist seine Häufigkeit.`;
+      case "queue": return `Alle Blätter kommen in eine Warteschlange, sortiert nach Häufigkeit. Das seltenste Zeichen steht links.`;
+      case "merge": {
+        if (step.sub === "pick") {
+          const [a, b] = step.pick.map(nd);
+          return `Runde ${step.k} von ${step.total}: Die zwei <span class="hot">kleinsten</span> Knoten vorne in der Warteschlange sind ${name(a)} und ${name(b)}.`;
+        }
+        const x = nd(step.neu);
+        return `Beide werden zu einem neuen Knoten mit ${x.l.f} + ${x.r.f} = <strong>${x.f}</strong> verbunden. Die linke Kante bekommt die 0, die rechte die 1. Der neue Knoten wird wieder in die Warteschlange einsortiert.`;
+      }
+      case "baum": return m.leaves.length === 1
+        ? `Es gibt nur ein einziges Zeichen. Der Baum ist ein einzelnes Blatt, und das Zeichen bekommt den Code <strong>0</strong>.`
+        : `Nur noch ein Knoten ist übrig: die <strong>Wurzel</strong> mit ${m.root.f} (= Länge des Wortes). Der Huffman-Baum ist fertig. Häufige Zeichen hängen weit oben, seltene tief unten.`;
+      case "dict": return `Der Code eines Zeichens ist der Weg von der Wurzel zum Blatt: links = 0, rechts = 1. Fahre über ein Zeichen im Wörterbuch oder im Baum, um seinen Weg zu sehen.`;
+      case "code": {
+        const bits = m.chars.reduce((s, c) => s + m.code[c].length, 0);
+        return `Jetzt wird jedes Zeichen durch seinen Code ersetzt. Ergebnis: <strong>${bits} Bit</strong> statt ${nb} Bit. Weil kein Code der Anfang eines anderen ist, lässt sich der Streifen eindeutig zurücklesen.`;
+      }
+    }
+  }
+
+  function renderPanels() {
+    const m = model, step = m.steps[cur], ph = step.ph, pi = phaseIndex(ph);
+    // Ablauf
+    $("phases").innerHTML = PHASES.map(([key, label], i) =>
+      `<li><button type="button" class="phase ${i === pi ? "on" : i < pi ? "done" : ""}" data-ph="${key}"><b>${i + 1}</b>${label}</button></li>`).join("");
+    $("explain").innerHTML = explain(step);
+    $("count").textContent = `Schritt ${cur + 1} / ${m.steps.length}`;
+    $("prev").disabled = cur === 0;
+    $("next").disabled = cur === m.steps.length - 1;
+    $("play").textContent = playing ? "❚❚ Pause" : (cur === m.steps.length - 1 ? "↺ Nochmal" : "▶ Abspielen");
+
+    // Wort-Kacheln
+    const colored = pi >= 1, coded = ph === "code";
+    $("wordtiles").innerHTML = m.chars.map(c =>
+      `<div class="tile" data-c="${esc(c)}"><div class="ch" style="${colored ? `background:${chip(c)};color:var(--chip-ink);border-color:transparent` : ""}">${esc(show(c))}</div>` +
+      `<div class="cd">${coded ? m.code[c] : ""}</div></div>`).join("");
+
+    // Häufigkeit
+    if (pi >= 1) {
+      const max = Math.max(...m.leaves.map(l => l.f));
+      const sorted = [...m.leaves].sort((a, b) => b.f - a.f || a.ord - b.ord);
+      $("freq").innerHTML = `<div class="bars">` + sorted.map(l =>
+        `<div class="bar"><span class="sw" style="background:${chip(l.c)}">${esc(show(l.c))}</span>` +
+        `<span class="track"><span class="fill" style="display:block;width:${(l.f / max) * 100}%;background:${chip(l.c)}"></span></span>` +
+        `<span class="n">${l.f}×</span></div>`).join("") + `</div>`;
+    } else $("freq").innerHTML = `<p class="placeholder">Erscheint in Schritt 2, wenn die Zeichen gezählt werden.</p>`;
+
+    // Wörterbuch
+    if (ph === "dict" || ph === "code") {
+      const sorted = [...m.leaves].sort((a, b) => m.code[a.c].length - m.code[b.c].length || b.f - a.f);
+      $("dict").innerHTML = `<table><thead><tr><th>Zeichen</th><th>Anzahl</th><th>Code</th><th>Bits</th></tr></thead><tbody>` +
+        sorted.map((l, i) => `<tr data-c="${esc(l.c)}" class="${hl === l.c ? "hl" : ""}" style="animation-delay:${i * 70}ms">` +
+          `<td><span class="sw" style="background:${chip(l.c)}">${esc(show(l.c))}</span></td><td>${l.f}</td>` +
+          `<td class="code">${m.code[l.c]}</td><td>${m.code[l.c].length} × ${l.f} = ${m.code[l.c].length * l.f}</td></tr>`).join("") +
+        `</tbody></table>`;
+    } else $("dict").innerHTML = `<p class="placeholder">Erscheint, sobald der Baum fertig ist. Dann wird jeder Weg von der Wurzel zum Blatt abgelesen.</p>`;
+
+    // Lochstreifen
+    if (ph === "code") {
+      const bitsArr = m.chars.map(c => m.code[c]);
+      const total = bitsArr.join("").length, nb = m.chars.length * 8;
+      const save = Math.round((1 - total / nb) * 100);
+      $("tape").innerHTML = `<div class="tape-wrap"><div class="tape">` + m.chars.map(c =>
+        `<div class="grp ${hl === c ? "hl" : ""}" data-c="${esc(c)}"><div class="holes">` +
+        [...m.code[c]].map(b => `<div class="hole b${b}"><i></i><em></em><span>${b}</span></div>`).join("") +
+        `</div><span class="lbl" style="background:${chip(c)}">${esc(show(c))}</span></div>`).join("") +
+        `</div></div><p class="bits">${bitsArr.join(" ")}</p>` +
+        `<div class="stats">` +
+        `<div class="stat win"><b>${total} Bit</b><span>mit Huffman</span></div>` +
+        `<div class="stat"><b>${nb} Bit</b><span>mit 8 Bit pro Zeichen</span></div>` +
+        `<div class="stat win"><b>${save} %</b><span>gespart</span></div>` +
+        `<div class="stat"><b>${(total / m.chars.length).toFixed(2).replace(".", ",")}</b><span>Bit pro Zeichen im Schnitt</span></div>` +
+        `</div>`;
+    } else $("tape").innerHTML = `<p class="placeholder">Im letzten Schritt wird das Wort mit dem Wörterbuch in Bits übersetzt. Jedes gestanzte Loch ist eine 1.</p>`;
+
+    $("treehint").textContent = TD.has(ph)
+      ? "Fahre über ein Blatt oder eine Zeile im Wörterbuch: der Weg von der Wurzel wird blau markiert."
+      : "Kreise sind zusammengefügte Knoten mit ihrer Summe. Linke Kante = 0, rechte Kante = 1.";
+    $("stagetitle").textContent = TD.has(ph) ? "Huffman-Baum" : "Warteschlange";
+  }
+
+  function setHl(c) {
+    if (!TD.has(model.steps[cur].ph)) c = null;
+    if (c === hl) return;
+    hl = c;
+    draw();
+    document.querySelectorAll("[data-c]").forEach(el => {
+      if (el.matches("tr, .grp")) el.classList.toggle("hl", el.dataset.c === hl);
+    });
+  }
+
+  function stop() { playing = false; clearTimeout(timer); renderPanels(); }
+  function tick() {
+    if (!playing) return;
+    if (cur >= model.steps.length - 1) { stop(); return; }
+    goTo(cur + 1);
+    timer = setTimeout(tick, +$("speed").value);
+  }
+  function play() {
+    if (playing) { stop(); return; }
+    playing = true;
+    if (cur >= model.steps.length - 1) { pos = {}; goTo(0); timer = setTimeout(tick, +$("speed").value); }
+    else tick();
+    renderPanels();
+  }
+
+  function start(word, autoplay) {
+    word = Array.from(word).slice(0, 40).join("");
+    if (!word.trim()) { $("explain").textContent = "Bitte gib ein Wort mit mindestens einem Zeichen ein."; return; }
+    clearTimeout(timer); playing = false; hl = null; pos = {};
+    model = build(word);
+    svg.setAttribute("viewBox", `0 0 ${model.W} ${model.VH}`);
+    svg.style.minWidth = Math.min(model.W, Math.max(360, model.W * 0.62)) + "px";
+    svg.style.maxWidth = Math.max(model.W * 1.1, 480) + "px";
+    cur = 0;
+    goTo(0, true);
+    if (autoplay && !reduced) { playing = true; renderPanels(); timer = setTimeout(tick, 900); }
+  }
+
+  // Ereignisse
+  $("form").addEventListener("submit", e => { e.preventDefault(); start($("word").value, true); });
+  document.querySelectorAll("[data-ex]").forEach(b => b.addEventListener("click", () => { $("word").value = b.dataset.ex; start(b.dataset.ex, true); }));
+  $("prev").addEventListener("click", () => { stop(); goTo(cur - 1); });
+  $("next").addEventListener("click", () => { stop(); goTo(cur + 1); });
+  $("play").addEventListener("click", play);
+  $("phases").addEventListener("click", e => {
+    const b = e.target.closest("[data-ph]"); if (!b) return;
+    stop(); goTo(model.steps.findIndex(s => s.ph === b.dataset.ph));
+  });
+  const hover = e => { const el = e.target.closest("[data-c]"); setHl(el ? el.dataset.c : null); };
+  [svg, $("dict"), $("tape"), $("wordtiles")].forEach(el => {
+    el.addEventListener("mouseover", hover);
+    el.addEventListener("mouseleave", () => setHl(null));
+    el.addEventListener("click", hover);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.matches("input, select")) return;
+    if (e.key === "ArrowRight") { stop(); goTo(cur + 1); }
+    else if (e.key === "ArrowLeft") { stop(); goTo(cur - 1); }
+    else if (e.key === " ") { e.preventDefault(); play(); }
+  });
+
+  start($("word").value, true);
+})();
+</script>
