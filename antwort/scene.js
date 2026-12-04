@@ -10,13 +10,13 @@ const ctx = cv.getContext("2d");
 const PX = 80, PW = 820, CX = PX + PW / 2;
 const TOP = { y: 575, h: 300 }, BOT = { y: 965, h: 420 }, TIMER_Y = 920, HEAD_Y = 420;
 const HEADS = [
-  [0, 5, ["Du antwortest in 3 Sekunden.", "Schau, wie lange SIE brauchen."], ["#ffffff", "#ffffff"]],
-  [5, 9.6, ["Jetzt schau IHNEN zu."], ["#ffffff"]],
-  [10, 15.5, ["10 Minuten.", "Sie haben's gesehen."], ["#ffd23f", "#ffffff"]],
-  [15.5, 21.5, ["1 Stunde.", "Sie sind online."], ["#ffd23f", "#ffffff"]],
-  [21.5, 28.6, ["5 Stunden.", "Sie haben eine Story gepostet."], ["#ffd23f", "#ffffff"]],
+  [0, 5, ["Du antwortest in 3 Sekunden.", "Schau, wie lange SIE braucht."], ["#ffffff", "#ffffff"]],
+  [5, 9.6, ["Jetzt schau IHR zu."], ["#ffffff"]],
+  [10, 15.5, ["10 Minuten.", "Sie hat's gesehen."], ["#ffd23f", "#ffffff"]],
+  [15.5, 21.5, ["1 Stunde.", "Sie ist online."], ["#ffd23f", "#ffffff"]],
+  [21.5, 28.6, ["5 Stunden.", "Sie hat eine Story gepostet."], ["#ffd23f", "#ffffff"]],
   [29, 35, ["1 Tag.", "Du hättest fast „?“ geschickt."], ["#ffd23f", "#ffffff"]],
-  [35.5, 42.6, ["2 Tage.", "Sie haben 12 Beiträge geliked."], ["#ffd23f", "#ffffff"]],
+  [35.5, 42.6, ["2 Tage.", "Sie hat 12 Beiträge geliked."], ["#ffd23f", "#ffffff"]],
   [43, 48.2, ["3 Tage.", "Endlich…"], ["#ffd23f", "#ffffff"]],
   [48.4, 50, ["3 Tage, 4 Stunden."], ["#ff6070"]],
   [55, 58, ["Und du?"], ["#ffffff"]],
@@ -187,11 +187,11 @@ function headline(t) {
     const size = i === 0 && lines.length > 1 ? 44 : 50;
     ctx.font = `900 ${size}px InterBlk`;
     // Großbuchstaben-Wörter (SIE, IHNEN, DICH) farbig hervorheben
-    const parts = l.split(/(\bSIE\b|\bIHNEN\b|\bDICH\b|\bDU\b)/);
+    const parts = l.split(/(\bSIE\b|\bIHR\b|\bDICH\b|\bDU\b)/);
     const tot = parts.reduce((s, x) => s + ctx.measureText(x).width, 0);
     let x = 540 - tot / 2;
     ctx.textAlign = "left";
-    for (const part of parts) { ctx.fillStyle = /^(SIE|IHNEN|DICH|DU)$/.test(part) ? "#ffd23f" : cols[i]; ctx.fillText(part, x, HEAD_Y + i * 62 + (1 - p) * 8); x += ctx.measureText(part).width; }
+    for (const part of parts) { ctx.fillStyle = /^(SIE|IHR|DICH|DU)$/.test(part) ? "#ffd23f" : cols[i]; ctx.fillText(part, x, HEAD_Y + i * 62 + (1 - p) * 8); x += ctx.measureText(part).width; }
   });
   ctx.restore();
 }
@@ -208,15 +208,15 @@ function overlayCards(t) {
       ctx.restore();
     };
     card(760, 50.3, "DU hast geantwortet in", "3 Sekunden", "#2f7bff", "#ffffff");
-    card(940, 51.3, "SIE haben geantwortet in", "3 Tagen", "#5a5e70", "#ff8a96");
+    card(940, 51.3, "SIE hat geantwortet in", "3 Tagen", "#5a5e70", "#ff8a96");
     const q = ramp(t, 52.8, 53.2);
-    if (q > 0) { ctx.save(); ctx.globalAlpha = q * a; ctx.fillStyle = "#ffffff"; ctx.font = "900 50px InterBlk"; ctx.textAlign = "center"; ctx.fillText("Sie waren nicht beschäftigt.", CX, 1120); ctx.restore(); }
+    if (q > 0) { ctx.save(); ctx.globalAlpha = q * a; ctx.fillStyle = "#ffffff"; ctx.font = "900 50px InterBlk"; ctx.textAlign = "center"; ctx.fillText("Sie war nicht beschäftigt.", CX, 1120); ctx.restore(); }
   }
   const e = ramp(t, 60, 60.4);
   if (e > 0) {
     ctx.fillStyle = `rgba(8,10,20,${0.82 * e})`; ctx.fillRect(0, 0, W, H);
     ctx.save(); ctx.globalAlpha = e; ctx.textAlign = "center"; ctx.font = "900 54px InterBlk";
-    ctx.fillStyle = "#ffffff"; ctx.fillText("Wie lange lassen SIE", CX, 900);
+    ctx.fillStyle = "#ffffff"; ctx.fillText("Wie lange lässt SIE", CX, 900);
     ctx.fillText("DICH auf „zugestellt“?", CX, 970);
     ctx.font = "900 54px InterBlk"; ctx.fillStyle = "#ffd23f"; ctx.fillText("👇", CX, 1060);
     ctx.restore();
