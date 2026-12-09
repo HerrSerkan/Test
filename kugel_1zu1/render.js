@@ -5,7 +5,7 @@ const { chromium } = require('playwright'); const { spawn } = require('child_pro
   const b = await chromium.launch(); const pg = await b.newPage();
   pg.on('pageerror', e => console.error('PAGEERR', e.message));
   await pg.goto('file://' + path.resolve(__dirname, 'scene.html'));
-  await pg.evaluate(() => Promise.all([700, 800, 900].map(w => document.fonts.load(w + ' 50px M', 'ÄÖÜß„“'))));
+  await pg.evaluate(() => loadFonts());
   const dur = await pg.evaluate(() => DUR); const N = Math.round(dur * FPS);
   const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-pix_fmt', 'yuv420p', out], { stdio: ['pipe', 'inherit', 'inherit'] });
   for (let i = 0; i < N; i++) {

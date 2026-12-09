@@ -45,7 +45,8 @@ function text(str, x, y, o = {}) {
   ctx.globalAlpha *= (o.alpha ?? 1);
   ctx.translate(x, y);
   if (o.scale && o.scale !== 1) ctx.scale(o.scale, o.scale);
-  ctx.font = font(size, w);
+  ctx.font = o.fam ? fontSpec(o.fam, size) : font(size, w);
+  if (o.ls) ctx.letterSpacing = o.ls + 'px';
   ctx.textAlign = o.align || 'center';
   ctx.textBaseline = 'middle';
   if (o.blur) ctx.filter = `blur(${o.blur}px)`;
@@ -61,7 +62,7 @@ function text(str, x, y, o = {}) {
   }
   ctx.restore();
 }
-function textW(str, size, w = 800) { ctx.font = font(size, w); return ctx.measureText(str).width; }
+function textW(str, size, w = 800, fam, ls) { ctx.save(); ctx.font = fam ? fontSpec(fam, size) : font(size, w); if (ls) ctx.letterSpacing = ls + 'px'; const m = ctx.measureText(str).width; ctx.restore(); return m; }
 
 // Schlagwort-Pop: groß + unscharf → scharf, mit rotem Kreis-Burst
 function popText(str, x, y, t, t0, o = {}) {
@@ -91,23 +92,102 @@ function burst(x, y, lt, R = 120) {
 }
 // Kleine Kopfzeile, Buchstabe für Buchstabe (Wort-Zeitpunkte)
 function typeLine(words, x, y, t, o = {}) {
-  const size = o.size || 52; ctx.font = font(size, o.w || 800);
+  const size = Math.round((o.size || 52) * 0.82), fam = 'S', ls = 3;
   let cx = x;
   for (const wd of words) {
     const str = wd[0], t0 = wd[1];
-    const ww = ctx.measureText(str + ' ').width;
+    const ww = textW(str + ' ', size, 700, fam, ls);
     if (t >= t0) {
       const n = str.length, p = clamp((t - t0) / Math.max(0.1, n * 0.03));
-      const vis = Math.floor(p * n + 0.0001);
-      const shown = str.slice(0, vis);
-      text(shown, cx, y, { size, w: o.w || 800, align: 'left', color: wd[2] || '#fff', glow: wd[2] ? RED_GLOW : 'rgba(255,255,255,0.35)', glowSize: wd[2] ? 22 : 10, alpha: o.alpha });
-      if (vis < n) { // Geister-Buchstabe
-        const gx = cx + textW(shown, size, o.w || 800);
-        text(str[vis], gx, y, { size, w: o.w || 800, align: 'left', alpha: 0.35 * (o.alpha ?? 1) });
+      const vis = Math.floor(p * n + 0.0001), shown = str.slice(0, vis);
+      text(shown, cx, y, { size, fam, ls, align: 'left', color: wd[2] || '#fff', glow: wd[2] ? RED_GLOW : 'rgba(255,255,255,0.35)', glowSize: wd[2] ? 22 : 10, alpha: o.alpha });
+      if (vis < n) { // Cursor-Block
+        const gx = cx + textW(shown, size, 700, fam, ls);
+        ctx.save(); ctx.fillStyle = wd[2] || '#fff'; ctx.globalAlpha = 0.85; ctx.fillRect(gx + 2, y - size * 0.45, size * 0.55, size * 0.9); ctx.restore();
       }
     }
     cx += ww;
   }
+}
+
+/* ---------------- Epische Typografie ----------------
+   A = Anton (kantig, condensed) für Headlines, P = Playfair Display Black Italic für rote Schlüsselwörter,
+   S = Space Mono für kleine Kopfzeilen, M = Montserrat für Fließtext */
+function loadFonts() { return Promise.all(['700 50px M', '800 50px M', '900 50px M', '400 50px A', 'italic 900 50px P', '700 50px S'].map(f => document.fonts.load(f, 'ÄÖÜäöüß„“…'))); }
+function fontSpec(f, size) { return f === 'A' ? `400 ${size}px A` : f === 'P' ? `italic 900 ${size}px P` : f === 'S' ? `700 ${size}px S` : `900 ${size}px M`; }
+const OFF = document.createElement('canvas'); OFF.width = W; OFF.height = 700; const oc = OFF.getContext('2d');
+// Harte Aufprall-Momente → kurzer Kamera-Shake
+const SHAKES = [9.89, 12.41, 14.04, 15.58, 17.67, 19.06, 20.72, 22.54, 24.43, 25.12, 26.02, 27.83, 28.66, 31.1, 31.24];
+function shakeAt(t) {
+  let x = 0, y = 0;
+  for (const s0 of SHAKES) { const d = t - s0; if (d < 0 || d > 0.35) continue; const a = 14 * Math.exp(-d * 14); x += a * Math.sin(d * 95); y += a * Math.cos(d * 77); }
+  return [x, y];
+}
+function epic(str, x, y, t, t0, o = {}) {
+  if (t < t0) return;
+  const lt = t - t0, f = o.font || 'A', red = o.color === 'red';
+  let size = o.size || 150;
+  ctx.font = fontSpec(f, size); let tw = ctx.measureText(str).width;
+  const maxW = o.maxW || 980; if (tw > maxW) { size *= maxW / tw; tw = maxW; }
+  oc.setTransform(1, 0, 0, 1, 0, 0); oc.globalCompositeOperation = 'source-over'; oc.clearRect(0, 0, W, 700);
+  oc.font = fontSpec(f, size); oc.textBaseline = 'middle'; oc.textAlign = 'left';
+  const cy = 350, x0 = o.align === 'left' ? x : x - tw / 2, stg = o.stagger ?? 0.035;
+  const chars = [...str];
+  for (let i = 0; i < chars.length; i++) {
+    const ch = chars[i]; if (ch === ' ') continue;
+    const pre = oc.measureText(str.slice(0, i)).width, cw = oc.measureText(ch).width;
+    const p = E.out(clamp((lt - i * stg) / 0.3)); if (p <= 0) continue;
+    const sc = lerp(o.from || 2.4, 1, E.back(p) * 0.15 + p * 0.85);
+    oc.save(); oc.globalAlpha = clamp(p * 2.2); oc.translate(x0 + pre + cw / 2, cy + (1 - p) * (o.dy ?? -40)); oc.scale(sc, sc);
+    if (f === 'P') oc.rotate((1 - p) * -0.25);
+    // 3D-Tiefe (Extrusion)
+    const depth = o.depth ?? (f === 'S' ? 0 : 7);
+    for (let k = depth; k >= 1; k--) { oc.fillStyle = red ? `rgb(${70 + k * 6},4,16)` : `rgb(${26 + k * 5},${26 + k * 5},${32 + k * 5})`; oc.fillText(ch, -cw / 2 + k * 0.8, k * size * 0.016); }
+    oc.lineJoin = 'round'; oc.lineWidth = size * 0.07; oc.strokeStyle = 'rgba(0,0,0,0.6)'; oc.strokeText(ch, -cw / 2, 0);
+    const g = oc.createLinearGradient(0, -size * 0.5, 0, size * 0.5);
+    if (red) { g.addColorStop(0, '#ff9aa8'); g.addColorStop(0.35, '#ff2d4b'); g.addColorStop(1, '#b3001f'); }
+    else { g.addColorStop(0, '#ffffff'); g.addColorStop(0.55, '#f2f2f2'); g.addColorStop(1, '#a9adb5'); }
+    oc.fillStyle = g; oc.fillText(ch, -cw / 2, 0);
+    oc.restore();
+  }
+  // Glanz-Sweep über die Schrift
+  const sp = (lt - 0.3 - chars.length * stg) / 0.55;
+  if (sp > 0 && sp < 1 && o.shine !== false) {
+    oc.save(); oc.globalCompositeOperation = 'source-atop';
+    const sx = lerp(x0 - 250, x0 + tw + 250, E.io(sp));
+    oc.setTransform(1, 0, -0.45, 1, 160, 0);
+    const sg = oc.createLinearGradient(sx - 70, 0, sx + 70, 0); sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(0.5, 'rgba(255,255,255,0.85)'); sg.addColorStop(1, 'rgba(255,255,255,0)');
+    oc.fillStyle = sg; oc.fillRect(-400, 0, W + 800, 700); oc.restore();
+  }
+  // auf die Szene compositen: Glow + Farbversatz (chromatische Aberration) beim Aufprall
+  ctx.save();
+  ctx.globalAlpha *= (o.alpha ?? 1) * (o.dim ? 0.5 : 1);
+  if (o.dim) ctx.filter = 'grayscale(1) brightness(0.8)';
+  const oy = y - cy, ca = (o.ca ?? 18) * (1 - E.out(clamp(lt / 0.4)));
+  if (ca > 0.6 && !o.dim) {
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha *= 0.55;
+    ctx.filter = 'brightness(0.5) sepia(1) saturate(12) hue-rotate(-45deg)'; ctx.drawImage(OFF, -ca, oy);
+    ctx.filter = 'brightness(0.5) sepia(1) saturate(12) hue-rotate(150deg)'; ctx.drawImage(OFF, ca, oy);
+    ctx.restore();
+  }
+  ctx.shadowColor = red ? 'rgba(255,30,60,0.85)' : 'rgba(255,255,255,0.45)'; ctx.shadowBlur = red ? 46 : 30;
+  ctx.drawImage(OFF, 0, oy);
+  ctx.shadowBlur = 0; ctx.filter = 'none';
+  if (o.strike) { ctx.fillStyle = RED; ctx.shadowColor = RED; ctx.shadowBlur = 20; ctx.fillRect(x0 - 10, y - size * 0.03, (tw + 20) * o.strike, size * 0.08); }
+  ctx.restore();
+  // anamorpher Lichtstreifen
+  if (o.flare !== false && lt < 0.7) {
+    const fp = clamp(lt / 0.7), fa = (1 - fp) * (lt < 0.06 ? lt / 0.06 : 1);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = fa * 0.9;
+    const fw = lerp(300, 1300, E.out(fp));
+    const fg = ctx.createLinearGradient(x - fw / 2, 0, x + fw / 2, 0);
+    const c = red ? '255,60,90' : '200,225,255';
+    fg.addColorStop(0, `rgba(${c},0)`); fg.addColorStop(0.5, `rgba(${c},0.9)`); fg.addColorStop(1, `rgba(${c},0)`);
+    ctx.fillStyle = fg; ctx.fillRect(x - fw / 2, y - 3, fw, 6);
+    ctx.globalAlpha = fa * 0.35; ctx.fillRect(x - fw / 2, y - 14, fw, 28);
+    ctx.restore();
+  }
+  if (o.burst) burst(x, y, lt, o.burstR || 140);
 }
 
 /* ---------------- Hintergründe ---------------- */
@@ -497,8 +577,8 @@ function introCaption(t) {
   let cur = null;
   for (let i = 0; i < INTRO_WORDS.length; i++) { const w = INTRO_WORDS[i], nx = INTRO_WORDS[i + 1]; if (t >= w[1] && t < (nx ? nx[1] : 4.45)) cur = w; }
   if (!cur) return;
-  const p = prog(t, cur[1], cur[1] + 0.08, 'out');
-  text(cur[0], W / 2, 1240, { size: 84, w: 800, color: cur[2] ? RED : '#fff', shadow: !cur[2], glow: cur[2] ? 'rgba(255,40,70,0.7)' : null, glowSize: 18, scale: lerp(1.12, 1, p) });
+  if (cur[2]) epic(cur[0] + '.', W / 2, 1240, t, cur[1], { font: 'P', size: 170, color: 'red', from: 1.8, stagger: 0.02, ca: 22 });
+  else epic(cur[0].toUpperCase(), W / 2, 1240, t, cur[1], { size: 135, from: 1.35, stagger: 0.008, shine: false, flare: false, ca: 8, depth: 5 });
 }
 function sceneIntro(t) {
   const items = [];
@@ -627,9 +707,11 @@ function sceneBlack(t) {
   ctx.font = font(size, 800);
   let x = x0, y = 540 + shift;
   for (const [w, t0, red] of S2_WORDS) {
-    const ww = ctx.measureText(w).width, sp = ctx.measureText(' ').width;
+    ctx.font = red ? fontSpec('P', size * 1.18) : font(size, 800);
+    const ww = ctx.measureText(w).width; ctx.font = font(size, 800); const sp = ctx.measureText(' ').width;
     if (x + ww > x0 + maxW) { x = x0; y += lh; }
-    if (t >= t0) text(w, x, y, { size, w: 800, align: 'left', color: red ? RED : '#fff', glow: red ? 'rgba(255,40,70,0.5)' : null, glowSize: 14 });
+    if (t >= t0 && red) epic(w, x, y, t, t0, { font: 'P', size: size * 1.18, color: 'red', align: 'left', from: 2.2, stagger: 0.025, flare: false });
+    else if (t >= t0) text(w, x, y, { size, w: 800, align: 'left' });
     x += ww + sp;
   }
 }
@@ -685,19 +767,19 @@ function sceneWorld(t) {
   const fadeA = 1 - prog(t, 10.6, 10.75), fadeB = 1 - prog(t, 12.95, 13.1);
   if (t < 10.75) {
     ctx.save(); ctx.globalAlpha = fadeA;
-    popText('LERNEN.', W / 2, 350, t, 9.47, { size: 108, w: 900, shadow: true, strike: prog(t, 9.89, 9.98), alpha: t >= 9.89 ? 0.85 : 1 });
-    popText('SCROLLEN.', W / 2, 482, t, 9.89, { size: 112, w: 900, color: RED, glow: RED_GLOW, glowSize: 30, from: 2.0 });
+    epic('LERNEN.', W / 2, 330, t, 9.47, { size: 190, strike: prog(t, 9.89, 9.98), dim: t >= 9.98 });
+    epic('Scrollen.', W / 2, 520, t, 9.89, { font: 'P', size: 190, color: 'red', burst: true, burstR: 170 });
     ctx.restore();
   }
   if (t >= 11.5 && t < 13.1) {
     ctx.save(); ctx.globalAlpha = fadeB;
-    popText('GEHEN.', W / 2, 350, t, 11.78, { size: 108, w: 900, shadow: true, strike: prog(t, 12.41, 12.5), alpha: t >= 12.41 ? 0.85 : 1 });
-    popText('BLEIBEN.', W / 2, 482, t, 12.41, { size: 112, w: 900, color: RED, glow: RED_GLOW, glowSize: 30, from: 2.0 });
+    epic('GEHEN.', W / 2, 330, t, 11.78, { size: 190, strike: prog(t, 12.41, 12.5), dim: t >= 12.5 });
+    epic('Bleiben.', W / 2, 520, t, 12.41, { font: 'P', size: 190, color: 'red', burst: true, burstR: 170 });
     ctx.restore();
   }
   if (t >= 13.9) {
     const sz = fitSize('ANFANGEN.', 108, 900, 960);
-    popText('ANFANGEN.', W / 2, 350, t, 14.04, { size: sz, w: 900, shadow: true, from: 1.5 });
+    epic('ANFANGEN.', W / 2, 340, t, 14.04, { size: 200 });
     typeLine([['du', 14.87], ['wartest...', 15.01]], 300, 470, t, { size: 46, w: 800 });
     if (t >= 14.87) {
       const a = prog(t, 14.87, 15.05, 'out');
@@ -725,7 +807,8 @@ function sceneLater(t) {
   shots.forEach(s0 => laterBullet(t, s0, h.hand));
   // Text
   typeLine([['JEDES', 16.46], ['„SPÄTER“', 16.9, RED], ['IST', 17.5]], 80, 325, t, { size: 52, w: 900 });
-  if (t >= 17.67) { const sz = fitSize('EIN WEITERER SCHUSS.', 80, 900, 960); popText('EIN WEITERER SCHUSS.', W / 2, 462, t, 17.67, { size: sz, w: 900, shadow: true, from: 1.4, burstR: 110 }); }
+  epic('EIN WEITERER', W / 2, 450, t, 17.67, { size: 150 });
+  epic('Schuss.', W / 2, 610, t, 17.95, { font: 'P', size: 150, color: 'red', burst: true });
   vignette(0.55);
 }
 
@@ -753,13 +836,13 @@ function sceneGrid(t) {
   }
   if (t < 20.68) {
     const sz = fitSize('PSYCHOLOGEN', 104, 900, 980);
-    popText('PSYCHOLOGEN', W / 2, 330, t, 19.06, { size: sz, w: 900, shadow: true, from: 1.4 });
-    if (t >= 19.63) { const s2 = fitSize('HABEN DAS GEMESSEN.', 70, 900, 940); popText('HABEN DAS GEMESSEN.', W / 2, 445, t, 19.63, { size: s2, w: 900, color: RED, glow: RED_GLOW, glowSize: 24, from: 1.8 }); }
+    epic('PSYCHOLOGEN', W / 2, 320, t, 19.06, { size: 190, stagger: 0.025 });
+    epic('haben das gemessen.', W / 2, 500, t, 19.63, { font: 'P', size: 96, color: 'red', stagger: 0.015, burst: true });
   } else {
     const sz = fitSize('FAST DIE HÄLFTE', 104, 900, 1000);
-    popText('FAST DIE HÄLFTE', W / 2, 330, t, 20.72, { size: sz, w: 900, color: RED, glow: RED_GLOW, glowSize: 34, from: 1.5 });
+    epic('FAST DIE HÄLFTE', W / 2, 320, t, 20.72, { size: 180, color: 'red', stagger: 0.025, burst: true });
     typeLine([['die', 21.82], ['handeln', 21.92], ['wollten...', 22.18]], 300, 455, t, { size: 46, w: 800 });
-    if (t >= 22.54) popText('TAT ES NIE.', W / 2, 575, t, 22.54, { size: 98, w: 900, shadow: true, from: 1.6 });
+    epic('tat es nie.', W / 2, 570, t, 22.54, { font: 'P', size: 120, stagger: 0.02 });
     text('SHEERAN, 2002 · 47 % DER PERSONEN MIT ABSICHT HANDELTEN NICHT', W / 2, 1815, { size: 22, w: 800, color: 'rgba(255,255,255,0.4)', alpha: prog(t, 20.68, 20.9) });
   }
   vignette(0.55);
@@ -791,7 +874,7 @@ function sceneYears(t) {
   if (t < 26.75) {
     const yr = t < 25.95 ? 2026 : Math.min(2030, 2026 + Math.floor((t - 25.95) / 0.16));
     const bump = t >= 25.95 ? 1 + 0.08 * Math.max(0, 1 - ((t - 25.95) % 0.16) / 0.1) : 1;
-    text(String(yr), RING.x, RING.y + 4, { size: 104, w: 900, shadow: true, scale: bump, alpha: 1 - prog(t, 26.6, 26.75) });
+    text(String(yr), RING.x, RING.y + 4, { size: 170, fam: 'A', ls: 4, glow: 'rgba(255,255,255,0.5)', glowSize: 30, scale: bump, alpha: 1 - prog(t, 26.6, 26.75) });
   }
   // zurückfliegende Kugeln: Streifen steigen nach oben, Burst bei „Hätte“
   if (t >= 27.5 && t < 28.85) {
@@ -815,19 +898,19 @@ function sceneYears(t) {
   // Texte
   if (t < 25.08) {
     typeLine([['DIE', 23.45], ['SCHÜSSE', 23.6], ['TREFFEN', 23.84], ['DICH', 24.08], ['NICHT', 24.24]], 70, 325, t, { size: 46, w: 900 });
-    if (t >= 24.43) popText('HEUTE.', W / 2, 445, t, 24.43, { size: 100, w: 900, color: RED, glow: RED_GLOW, glowSize: 32, from: 1.8 });
+    epic('Heute.', W / 2, 500, t, 24.43, { font: 'P', size: 190, color: 'red', burst: true, burstR: 170 });
   } else if (t < 26.68) {
-    popText('SIE KREISEN.', W / 2, 330, t, 25.12, { size: 96, w: 900, shadow: true, from: 1.4 });
+    epic('SIE KREISEN.', W / 2, 320, t, 25.12, { size: 170 });
     typeLine([['leise...', 25.69]], 90, 440, t, { size: 44, w: 800 });
-    if (t >= 26.02) popText('JAHRELANG.', W / 2, 545, t, 26.02, { size: 96, w: 900, color: RED, glow: RED_GLOW, glowSize: 32, from: 1.8 });
+    epic('jahrelang.', W / 2, 580, t, 26.02, { font: 'P', size: 150, color: 'red', burst: true });
   } else if (t < 28.1) {
     typeLine([['DANN', 26.82], ['KOMMEN', 26.98], ['SIE', 27.17], ['ALLE', 27.28, RED]], 80, 325, t, { size: 52, w: 900 });
-    if (t >= 27.83) popText('ZURÜCK.', W / 2, 455, t, 27.83, { size: 100, w: 900, shadow: true, from: 1.6 });
+    epic('ZURÜCK.', W / 2, 500, t, 27.83, { size: 210, from: 1.7, dy: 30 });
   } else {
     typeLine([['als...', 28.12]], 80, 440, t, { size: 46, w: 800 });
     if (t >= 28.66) {
-      popText('HÄTTE ICH', W / 2, 730, t, 28.66, { size: 104, w: 900, color: RED, glow: RED_GLOW, glowSize: 36, from: 2.2, burst: false });
-      popText('DOCH NUR.', W / 2, 860, t, 28.74, { size: 104, w: 900, color: RED, glow: RED_GLOW, glowSize: 36, from: 2.2, burst: false });
+      epic('„Hätte ich', W / 2, 700, t, 28.66, { font: 'P', size: 170, color: 'red', from: 3 });
+      epic('doch nur.“', W / 2, 880, t, 28.76, { font: 'P', size: 170, color: 'red', from: 3 });
       burst(540, 790, t - 28.66, 260); burst(380, 700, t - 28.72, 140); burst(720, 860, t - 28.8, 150);
     }
   }
@@ -866,8 +949,8 @@ function sceneFinal(t) {
   if (t >= 31.24) burst(hand[0] + 14, hand[1], t - 31.24, 150);
   if (t >= 31.4) burst(hand[0] + 14, hand[1], t - 31.4, 110);
   typeLine([['ES', 30.02], ['KOMMT', 30.18], ['NUR', 30.33], ['ZURÜCK...', 30.45]], 80, 325, t, { size: 50, w: 900 });
-  if (t >= 30.74) popText('WEIL DU ES', W / 2, 458, t, 30.74, { size: 96, w: 900, shadow: true, from: 1.4, burstR: 100 });
-  if (t >= 31.1) { const sz = fitSize('ABGEFEUERT HAST.', 96, 900, 980); popText('ABGEFEUERT HAST.', W / 2, 580, t, 31.1, { size: sz, w: 900, color: RED, glow: RED_GLOW, glowSize: 34, from: 1.9 }); }
+  epic('WEIL DU ES', W / 2, 460, t, 30.74, { size: 170 });
+  epic('abgefeuert hast.', W / 2, 640, t, 31.1, { font: 'P', size: 150, color: 'red', stagger: 0.02, burst: true, burstR: 180 });
   vignette(0.6);
 }
 
@@ -887,7 +970,9 @@ const SCENES = [
 const TRANS = { 16.05: 0.32, 18.95: 0.26, 23.35: 0.32, 29.85: 0.3 };
 const bufA = document.createElement('canvas'), bufB = document.createElement('canvas');
 bufA.width = bufB.width = W; bufA.height = bufB.height = H;
+let SHAKE_NOW = null;
 function render(t) {
+  const sk = shakeAt(t); SHAKE_NOW = (Math.abs(sk[0]) + Math.abs(sk[1]) > 0.3) ? sk : null;
   // aktiven Kontext auf Hauptcanvas setzen
   const main = cv.getContext('2d');
   main.setTransform(1, 0, 0, 1, 0, 0); main.filter = 'none'; main.globalAlpha = 1; main.globalCompositeOperation = 'source-over';
@@ -912,7 +997,8 @@ function render(t) {
 }
 function drawTo(buf, fn) {
   const target = buf ? buf.getContext('2d') : cv.getContext('2d');
-  target.setTransform(1, 0, 0, 1, 0, 0); target.globalAlpha = 1; target.filter = 'none'; target.shadowBlur = 0; target.globalCompositeOperation = 'source-over';
+  target.setTransform(1, 0, 0, 1, 0, 0);
+  if (!buf && SHAKE_NOW) { const [sx, sy] = SHAKE_NOW; target.setTransform(1.025, 0, 0, 1.025, sx - W * 0.0125, sy - H * 0.0125); } target.globalAlpha = 1; target.filter = 'none'; target.shadowBlur = 0; target.globalCompositeOperation = 'source-over';
   const prev = ctx; ctx = target; try { fn(); } finally { ctx = prev; }
 }
 function finish(main, t) {

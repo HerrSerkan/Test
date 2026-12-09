@@ -21,7 +21,13 @@ Hochkant-Kurzvideo (1080×1920, 30 fps, 34,5 s), Bild für Bild per Keyframes au
 - `stills.js` – einzelne Prüfbilder: `node stills.js ordner 1.0 9.5 …`
 - `audio.py` – Mix aus Stimme und Soundeffekten; optional synthetisierte Musik (ohne `--ohne-musik`)
 - `sprechertext.txt` – deutscher Sprechertext (ElevenLabs, Stimme „Brian“, eleven_multilingual_v2)
-- `fonts/` – Montserrat (OFL)
+- `fonts/` – Montserrat, Anton, Playfair Display, Space Mono (alle OFL)
+
+## Typografie
+- **Anton** (condensed, kantig): weiße Headlines – mit 3D-Tiefe, Metall-Verlauf, Glanz-Sweep
+- **Playfair Display Black Italic**: rote Schlüsselwörter (Scrollen., Bleiben., Heute., „Hätte ich doch nur.“ …)
+- **Space Mono**: kleine Kopfzeilen mit Schreibmaschinen-Cursor
+- Aufprall-Effekte: Buchstaben fliegen gestaffelt ein, Farbversatz (rot/cyan), anamorpher Lichtstreifen, Kamera-Shake
 
 ## Neu bauen
 ```bash
