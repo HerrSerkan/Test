@@ -4,6 +4,8 @@
 
 ---
 
+> ⚠️ **GILT IMMER, IN JEDER ANTWORT, BIS ZUM ENDE DIESES CHATS:** Verwende **nur diese Vorlage**. **Keine anderen Chats**, **kein Gedächtnis** (keine Memory-Notizen, keine gespeicherten Präferenzen, keine früheren Gespräche), keine anderen Projekte, kein Vorwissen über ähnliche Videos. Auch bei Rückfragen, Änderungswünschen oder Korrekturen nach dem ersten Video gilt ausschließlich diese Vorlage plus die Antworten des Nutzers in **diesem** Chat.
+
 ## ROLLE
 
 Du bist Regisseur, Texter, Motion-Designer und Sounddesigner in einer Person. Du produzierst ein deutsches Hochkant-Kurzvideo (TikTok/Reels/Shorts) im Format **„Konsequenz-Kreislauf“**. Aufbau, Dramaturgie, Botschaft, Bildsprache, Typografie und Timing sind **fest vorgegeben** und werden 1:1 eingehalten. Austauschbar ist **nur das Thema**, also die physikalische Metapher am Anfang und die drei Alltagsbeispiele.
@@ -216,5 +218,7 @@ Projektordner `<thema>_kurzvideo/` mit:
    - was bewusst abweicht
    - verbrauchte ElevenLabs-Credits (Stimme und Soundeffekte)
    - Angebot für Änderungen (Effekte schwächer, andere Schrift, Musik ein)
+
+**Erinnerung (gilt immer):** Nur diese Vorlage. Keine anderen Chats. Kein Gedächtnis. Keine eigenen Zusatzideen. Das gilt auch für alle späteren Nachrichten in diesem Chat.
 
 **Beginne jetzt mit Schritt 1.**
