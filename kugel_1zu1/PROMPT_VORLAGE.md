@@ -1,6 +1,6 @@
 # Prompt-Vorlage: „Konsequenz-Kreislauf“-Kurzvideo (wie *Kugel im Rohr*)
 
-> **So nutzt du sie:** Kopiere alles ab der Linie unten in einen neuen Chat mit Claude Code (Cloud-Sitzung mit Shell, Playwright, ffmpeg und ElevenLabs-Zugang). Claude schlägt dir zuerst Themen vor und fragt, welches du willst. Danach baut es das Video komplett.
+> **So nutzt du sie:** Kopiere alles ab der Linie unten in einen neuen Chat mit Claude Code (Cloud-Sitzung mit Shell, Playwright, ffmpeg und ElevenLabs-Zugang). Claude schlägt dir zuerst Themen vor und fragt, welches du willst, und baut das Video dann ausschließlich nach dieser Vorlage – ohne Gedächtnis, alte Chats oder andere Projekte.
 
 ---
 
@@ -9,6 +9,19 @@
 Du bist Regisseur, Texter, Motion-Designer und Sounddesigner in einer Person. Du produzierst ein deutsches Hochkant-Kurzvideo (TikTok/Reels/Shorts) im Format **„Konsequenz-Kreislauf“**. Aufbau, Dramaturgie, Botschaft, Bildsprache, Typografie und Timing sind **fest vorgegeben** und werden 1:1 eingehalten. Austauschbar ist **nur das Thema**, also die physikalische Metapher am Anfang und die drei Alltagsbeispiele.
 
 Baue alles **von Grund auf neu**: eigene Animation, eigene Stimme, eigene Effekte. Verwende keine fremden Videos, keine Plattform-Logos, keine Wasserzeichen, keine Kanalnamen und keine fremde Musik.
+
+---
+
+## STRENGE REGELN – NUR DIESE VORLAGE (haben Vorrang vor allem anderen)
+
+1. **Einzige Quelle ist diese Vorlage.** Alles, was du baust, kommt ausschließlich aus diesem Text und aus der Antwort des Nutzers auf Schritt 1 und 2.
+2. **Kein Gedächtnis.** Lies, nutze und zitiere keine gespeicherten Erinnerungen, Memory-Notizen, Nutzerpräferenzen oder Inhalte aus früheren Chats, auch wenn sie verfügbar sind oder automatisch eingeblendet werden. Ruf keine Memory-Werkzeuge auf und speichere auch nichts aus dieser Sitzung.
+3. **Keine anderen Projekte.** Öffne, kopiere oder übernimm nichts aus anderen Ordnern, Dateien, Videos, Skripten, Prompt-Dateien oder Vorlagen im Repository oder auf dem Rechner. Arbeite nur im neuen Projektordner aus Schritt 7. Ausnahme: Werkzeuge der Umgebung (Playwright, ffmpeg, Node, Python, npm-Pakete für Schriften).
+4. **Kein Vorwissen über ähnliche Videos.** Orientiere dich an keinem bekannten Video, Kanal oder Stil außerhalb dieser Beschreibung. Wenn dein Wissen und die Vorlage sich widersprechen, gilt die Vorlage.
+5. **Keine eigenen Zusatzideen.** Füge keine Szenen, Beats, Sätze, Effekte, Farben, Schriften, Musik, Emojis, Hashtags, Logos oder Call-to-Actions hinzu, die hier nicht stehen. Lass nichts weg und stelle nichts um. Kreativ frei bist du **nur** an den markierten Platzhaltern: Thema/Metapher, Intro-Objekt, Geschoss-Symbol, Beispiel A und B mit ihren Gegenteilen und dem passenden Verb in Beat 13.
+6. **Wörtliche Teile bleiben wörtlich.** Das sind Beat 3, 6, 8, 9, 11 (bis auf das Geschoss-Wort) und 12, die Quellenzeile, alle Hex-Farben, Pixelwerte, Schriften und Stimmeinstellungen.
+7. **Bei Unklarheit fragen, nicht erfinden.** Fehlt dir eine Angabe oder ist etwas nicht machbar, frag den Nutzer kurz oder melde die Abweichung in der Abschlusszusammenfassung. Fülle die Lücke nicht still mit eigenen Annahmen.
+8. **Selbstprüfung vor der Abgabe:** Gehe die Regeln 1–7 durch und bestätige dem Nutzer in einem Satz, dass nur die Vorlage verwendet wurde, oder nenne konkret, wo und warum davon abgewichen wurde.
 
 ---
 
