@@ -513,20 +513,46 @@ function tubeItems(items) {
   });
 }
 // leuchtende Kugel-Spur entlang des Rohrs
-function glow3(items, thHead, len = 0.9, inten = 1) {
-  const N = 40;
+// leuchtende Kugel: heller Kern + Halo + Funken (2D, in Pixeln)
+function orb2D(x, y, r, inten = 1, seed = 1, t = 0) {
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const R = r * 5.5;
+  const g = ctx.createRadialGradient(x, y, 0, x, y, R);
+  g.addColorStop(0, `rgba(255,255,255,${inten})`); g.addColorStop(0.12, `rgba(255,240,200,${inten})`);
+  g.addColorStop(0.3, `rgba(255,160,70,${0.65 * inten})`); g.addColorStop(1, 'rgba(255,90,20,0)');
+  ctx.fillStyle = g; ctx.fillRect(x - R, y - R, 2 * R, 2 * R);
+  // Lichtkreuz
+  ctx.globalAlpha = 0.55 * inten; ctx.fillStyle = 'rgba(255,220,170,1)';
+  ctx.fillRect(x - R * 1.4, y - r * 0.18, R * 2.8, r * 0.36); ctx.fillRect(x - r * 0.12, y - R * 0.7, r * 0.24, R * 1.4);
+  // Funken
+  const rr = rng(seed); ctx.strokeStyle = 'rgba(255,210,150,1)'; ctx.lineWidth = Math.max(2, r * 0.18); ctx.globalAlpha = inten;
+  for (let i = 0; i < 10; i++) { const an = rr() * 6.28, d = r * (1.5 + ((t * 9 + rr()) % 1) * 3.5); ctx.beginPath(); ctx.moveTo(x + Math.cos(an) * d, y + Math.sin(an) * d); ctx.lineTo(x + Math.cos(an) * (d + r * 0.9), y + Math.sin(an) * (d + r * 0.9)); ctx.stroke(); }
+  ctx.restore();
+}
+// leuchtende Kugel-Spur entlang des Rohrs + Kugel an der Spitze
+function glow3(items, thHead, len = 0.9, inten = 1, t = 0) {
+  const N = 60;
   for (let i = 0; i < N; i++) {
     const th0 = thHead - len * (i + 1) / N, th1 = thHead - len * i / N;
     const s = clipSeg(toCam(tubeP(th0)), toCam(tubeP(th1))); if (!s) continue; const z = (s[0][2] + s[1][2]) / 2;
-    const k = 1 - i / N;
+    const k = Math.pow(1 - i / N, 1.4);
     items.push({ z: z - 0.01, draw: () => {
       const q0 = projC(s[0]), q1 = projC(s[1]); const w = 2 * TUBE.r * CAM.F / z;
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
-      const wc = Math.min(w, 70); ctx.strokeStyle = `rgba(255,140,60,${0.3 * k * inten})`; ctx.lineWidth = wc * 1.9; ctx.beginPath(); ctx.moveTo(q0[0], q0[1]); ctx.lineTo(q1[0], q1[1]); ctx.stroke();
-      ctx.strokeStyle = `rgba(255,225,190,${0.9 * k * inten})`; ctx.lineWidth = wc * 0.75; ctx.beginPath(); ctx.moveTo(q0[0], q0[1]); ctx.lineTo(q1[0], q1[1]); ctx.stroke();
+      const wc = Math.min(w, 70);
+      ctx.strokeStyle = `rgba(255,70,30,${0.35 * k * inten})`; ctx.lineWidth = wc * 2.6; ctx.beginPath(); ctx.moveTo(q0[0], q0[1]); ctx.lineTo(q1[0], q1[1]); ctx.stroke();
+      ctx.strokeStyle = `rgba(255,170,80,${0.6 * k * inten})`; ctx.lineWidth = wc * 1.3; ctx.beginPath(); ctx.moveTo(q0[0], q0[1]); ctx.lineTo(q1[0], q1[1]); ctx.stroke();
+      ctx.strokeStyle = `rgba(255,245,225,${k * inten})`; ctx.lineWidth = wc * 0.55; ctx.beginPath(); ctx.moveTo(q0[0], q0[1]); ctx.lineTo(q1[0], q1[1]); ctx.stroke();
       ctx.restore();
     } });
   }
+  const c = toCam(tubeP(thHead));
+  if (c[2] > CAM.near) items.push({ z: c[2] - 0.06, draw: () => { const q = projC(c); orb2D(q[0], q[1], clamp(TUBE.r * CAM.F / c[2] * 0.9, 9, 40), inten, 5, t); } });
+}
+// kurzer Lichtblitz an einem 3D-Punkt
+function flash3(items, p, lt, size = 1) {
+  if (lt < 0 || lt > 0.35) return; const c = toCam(p); if (c[2] < CAM.near) return;
+  items.push({ z: c[2] - 0.1, draw: () => { const q = projC(c), k = 1 - lt / 0.35; orb2D(q[0], q[1], clamp(0.12 * CAM.F / c[2], 14, 60) * size * (0.6 + 0.8 * k), k, 9, lt); } });
 }
 // Mann (stilisiert, aus Kapseln)
 function manItems(items, base, yaw, pose = {}) {
@@ -577,8 +603,9 @@ function introCaption(t) {
   let cur = null;
   for (let i = 0; i < INTRO_WORDS.length; i++) { const w = INTRO_WORDS[i], nx = INTRO_WORDS[i + 1]; if (t >= w[1] && t < (nx ? nx[1] : 4.45)) cur = w; }
   if (!cur) return;
-  if (cur[2]) epic(cur[0] + '.', W / 2, 1240, t, cur[1], { font: 'P', size: 170, color: 'red', from: 1.8, stagger: 0.02, ca: 22 });
-  else epic(cur[0].toUpperCase(), W / 2, 1240, t, cur[1], { size: 135, from: 1.35, stagger: 0.008, shine: false, flare: false, ca: 8, depth: 5 });
+  const cyy = (t >= 2.24 && t < 3.35) ? 1560 : 1240; // Draufsicht: unter den Ring
+  if (cur[2]) epic(cur[0] + '.', W / 2, cyy, t, cur[1], { font: 'P', size: 170, color: 'red', from: 1.8, stagger: 0.02, ca: 22 });
+  else epic(cur[0].toUpperCase(), W / 2, cyy, t, cur[1], { size: 135, from: 1.35, stagger: 0.008, shine: false, flare: false, ca: 8, depth: 5 });
 }
 function sceneIntro(t) {
   const items = [];
@@ -595,16 +622,22 @@ function sceneIntro(t) {
     setCam([kf(lt, [[0, 0.35], [0.55, 0.5, 'lin']]), 1.45, 1.85], [-1.15, 1.05, 4.3], 52);
     room3([-0.6, 0, 4.0]);
     tubeItems(items); manItems(items, MAN.base, -0.1, { arm: 1 });
-    glow3(items, Math.PI + 0.15 + lt * 2.4, 0.75);
+    glow3(items, Math.PI + 0.2 + lt * 2.4, Math.min(1.2, 0.2 + lt * 2.4), 1, t);
     drawItems(items);
   } else if (t < 2.24) { // D: Blick ins Rohr
     tunnelShot(t - 1.95);
   } else if (t < 3.35) { // E: Draufsicht – Kugel läuft im Kreis
     const lt = t - 2.24;
-    setCam([0.7, kf(lt, [[0, 7.2], [1.1, 6.6, 'lin']]), 4.7], [0.7, 0, 4.7], 60, [0, 0, 1]);
-    room3([1.2, 0, 4.6], 1.0);
+    setCam([1.0, kf(lt, [[0, 10.4], [1.1, 9.8, 'lin']]), 4.45], [1.0, 0, 4.45], 60, [0, 0, 1]);
+    room3([1.4, 0, 4.5], 1.0);
     tubeItems(items); manItems(items, MAN.base, 0.0, { arm: 1 });
-    glow3(items, Math.PI * 1.25 + lt * 4.6, 1.1);
+    // Kugel fährt eine komplette Runde: vom Eintrittsende (an der Pistole) bis zum Austrittsende
+    const a0 = Math.PI + TUBE.gap, a1 = 3 * Math.PI - TUBE.gap, run = prog(lt, 0.0, 0.95, 'lin');
+    const th = lerp(a0, a1, run);
+    if (lt < 0.97) glow3(items, th, Math.min(2.4, th - a0 + 0.001), 1, t);
+    else glow3(items, a1, 2.4 * (1 - prog(lt, 0.97, 1.11)), 1 - prog(lt, 0.97, 1.11), t);
+    flash3(items, tubeP(a0), lt, 1.2);
+    flash3(items, tubeP(a1), lt - 0.95, 1.5);
     drawItems(items);
   } else { // F: hinter dem Mann – Kugel kommt zurück
     const lt = t - 3.35;
@@ -612,7 +645,8 @@ function sceneIntro(t) {
     room3([-0.8, 0, 5.2]);
     tubeItems(items); manItems(items, MAN.base, 0.15, { arm: kf(lt, [[0, 1], [0.45, 1], [0.8, 0.15]]), headTurn: kf(lt, [[0.3, 0], [0.7, -1]]) });
     const th = 3 * Math.PI - TUBE.gap;
-    if (lt < 0.35) glow3(items, th - 0.6 + lt * 1.7, 0.8);
+    if (lt < 0.3) glow3(items, th - 0.5 + lt * 1.67, 0.9, 1, t);
+    flash3(items, tubeP(th), lt - 0.28, 0.55);
     // austretende Kugel
     const bp = prog(lt, 0.3, 0.75, 'in');
     if (lt > 0.3 && lt < 0.95) {
@@ -623,6 +657,7 @@ function sceneIntro(t) {
         ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
         ctx.strokeStyle = `rgba(255,150,70,${0.5 * fade})`; ctx.lineWidth = 0.09 * CAM.F / a[2] * 3; ctx.beginPath(); ctx.moveTo(b[0], b[1]); ctx.lineTo(a[0], a[1]); ctx.stroke();
         ctx.strokeStyle = `rgba(255,235,210,${fade})`; ctx.lineWidth = 0.03 * CAM.F / a[2] * 3; ctx.beginPath(); ctx.moveTo(b[0], b[1]); ctx.lineTo(a[0], a[1]); ctx.stroke(); ctx.restore();
+        orb2D(a[0], a[1], clamp(0.07 * CAM.F / a[2], 10, 40), fade, 3, lt);
       } });
     }
     drawItems(items);
@@ -665,8 +700,10 @@ function macroShot(lt) {
   const fl = Math.max(0, 1 - Math.abs(lt - 0.42) / 0.12), heat = prog(lt, 0.38, 0.6) * (1 - prog(lt, 0.7, 0.85));
   if (heat > 0) {
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    const hg = ctx.createLinearGradient(470, 0, W, 0); hg.addColorStop(0, `rgba(255,150,80,${0.85 * heat})`); hg.addColorStop(1, `rgba(255,120,60,0)`);
-    ctx.fillStyle = hg; ctx.fillRect(470, ty - th / 2, W, th); ctx.restore();
+    const hx = lerp(470, W + 200, prog(lt, 0.42, 0.8, 'in'));
+    const hg = ctx.createLinearGradient(470, 0, hx + 60, 0); hg.addColorStop(0, `rgba(255,120,60,${0.25 * heat})`); hg.addColorStop(Math.max(0.01, (hx - 470) / (hx + 60 - 470) - 0.02), `rgba(255,220,170,${heat})`); hg.addColorStop(1, 'rgba(255,120,60,0)');
+    ctx.fillStyle = hg; ctx.fillRect(470, ty - th / 2, hx + 60 - 470, th); ctx.restore();
+    if (lt > 0.42 && lt < 0.82) orb2D(hx, ty, 26, heat, 4, lt);
   }
   if (fl > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const rg = ctx.createRadialGradient(500, ty, 5, 500, ty, 260); rg.addColorStop(0, `rgba(255,240,200,${fl})`); rg.addColorStop(0.4, `rgba(255,160,70,${0.7 * fl})`); rg.addColorStop(1, 'rgba(255,100,30,0)'); ctx.fillStyle = rg; ctx.fillRect(200, ty - 300, 600, 600); ctx.restore(); }
   ctx.restore();
