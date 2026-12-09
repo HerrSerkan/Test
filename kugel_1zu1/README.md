@@ -2,7 +2,7 @@
 
 Hochkant-Kurzvideo (1080×1920, 30 fps, 34,5 s), Bild für Bild per Keyframes auf Canvas animiert.
 
-**Ergebnis:** `kugel_im_rohr.mp4`
+**Ergebnis:** `kugel_im_rohr.mp4` – ohne Hintergrundmusik (nur Stimme + Soundeffekte), damit eigene Musik darunter gelegt werden kann.
 
 ## Aufbau (Zeitleiste)
 | Zeit | Szene |
@@ -19,13 +19,13 @@ Hochkant-Kurzvideo (1080×1920, 30 fps, 34,5 s), Bild für Bild per Keyframes au
 - `scene.html` / `scene.js` – komplette Animation (`render(t)`), im Browser mit Schieberegler scrubbbar
 - `render.js` – rendert alle Frames via Playwright direkt in ffmpeg
 - `stills.js` – einzelne Prüfbilder: `node stills.js ordner 1.0 9.5 …`
-- `audio.py` – Mix aus Stimme, synthetisierter Musik (mit Ducking) und Soundeffekten
+- `audio.py` – Mix aus Stimme und Soundeffekten; optional synthetisierte Musik (ohne `--ohne-musik`)
 - `sprechertext.txt` – deutscher Sprechertext (ElevenLabs, Stimme „Brian“, eleven_multilingual_v2)
 - `fonts/` – Montserrat (OFL)
 
 ## Neu bauen
 ```bash
 node render.js video_noaudio.mp4
-python3 audio.py vo.mp3 sfx/ mix.wav     # vo.mp3 + sfx/*.mp3 von ElevenLabs
+python3 audio.py vo.mp3 sfx/ mix.wav --ohne-musik   # ohne Flag: mit synthetisierter Musik
 ffmpeg -i video_noaudio.mp4 -i mix.wav -c:v copy -c:a aac -b:a 192k -shortest kugel_im_rohr.mp4
 ```

@@ -1,5 +1,5 @@
 """Tonspur: deutsche Stimme + selbst synthetisierte Musik + Soundeffekte.
-Aufruf: python3 audio.py <vo.mp3> <sfx_ordner> <ausgabe.wav>
+Aufruf: python3 audio.py <vo.mp3> <sfx_ordner> <ausgabe.wav> [--ohne-musik]
 """
 import subprocess, sys, numpy as np
 
@@ -13,7 +13,8 @@ def load(path):
     return np.frombuffer(raw, dtype=np.float32).reshape(-1, 2).copy()
 
 
-vo_path, sfx_dir, out = sys.argv[1:4]
+NO_MUSIC = '--ohne-musik' in sys.argv
+vo_path, sfx_dir, out = [a for a in sys.argv[1:] if not a.startswith('--')][:3]
 N = int(DUR * SR)
 t = np.arange(N) / SR
 mix = np.zeros((N, 2), np.float32)
@@ -88,7 +89,8 @@ vl = np.abs(voice[:, 0])
 k = int(0.05 * SR)
 ve = np.convolve(vl, np.ones(k) / k, mode='same')
 duck = 1 - 0.45 * np.clip(ve / 0.05, 0, 1)
-mix += np.stack([music * duck, music * duck], 1)
+if not NO_MUSIC:
+    mix += np.stack([music * duck, music * duck], 1)
 
 # ---------- Soundeffekte ----------
 S = {n: load(f'{sfx_dir}/{n}.mp3') for n in ['shot', 'pipe', 'whoosh', 'impact', 'pop', 'laser', 'riser', 'click']}
