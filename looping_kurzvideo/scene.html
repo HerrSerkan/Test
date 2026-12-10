@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Konsequenz-Kreislauf – Vorschau</title>
+<style>
+@font-face{font-family:'Anton';src:url(../kreislauf_engine/fonts/anton-latin-400-normal.woff2) format('woff2');font-weight:400}
+@font-face{font-family:'Playfair';src:url(../kreislauf_engine/fonts/playfair-display-latin-900-italic.woff2) format('woff2');font-weight:900;font-style:italic}
+@font-face{font-family:'SpaceMono';src:url(../kreislauf_engine/fonts/space-mono-latin-700-normal.woff2) format('woff2');font-weight:700}
+@font-face{font-family:'Montserrat';src:url(../kreislauf_engine/fonts/montserrat-latin-800-normal.woff2) format('woff2');font-weight:800}
+html,body{margin:0;background:#111;color:#ccc;font:14px sans-serif}
+#c{display:block;height:86vh;margin:1vh auto;background:#000}
+#ui{display:flex;gap:10px;align-items:center;justify-content:center}
+#s{width:70vw}
+</style></head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<div id="ui"><button id="p">▶</button><input type="range" id="s" min="0" max="40" step="0.0333" value="0"><span id="tl">0.00 s</span></div>
+<script src="thema.js"></script>
+<script src="words.js"></script>
+<script src="../kreislauf_engine/scene.js"></script>
+<script>
+(async()=>{
+  await window.ready;
+  const s=document.getElementById('s'), tl=document.getElementById('tl'), p=document.getElementById('p');
+  s.max=window.DURATION.toFixed(2);
+  const show=()=>{const t=+s.value; window.render(t); tl.textContent=t.toFixed(2)+' s';};
+  s.oninput=show; show();
+  let play=false, t0=0, s0=0;
+  p.onclick=()=>{play=!play; p.textContent=play?'❚❚':'▶'; t0=performance.now(); s0=+s.value; if(play) loop();};
+  function loop(){ if(!play) return; let t=s0+(performance.now()-t0)/1000; if(t>window.DURATION){t=0;s0=0;t0=performance.now();} s.value=t; show(); requestAnimationFrame(loop); }
+})();
+</script>
+</body></html>
