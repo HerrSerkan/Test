@@ -7,7 +7,7 @@ Hochkant-Kurzvideo (1080×1920, 30 fps, 33,5 s), Bild für Bild per Keyframes au
 ## Aufbau (Zeitleiste)
 | Zeit | Szene |
 |---|---|
-| 0–3,95 s | 3D-Intro im blauen Raster-Raum: Mann holt aus, Axt fliegt mit Leuchtspur, schlägt in die Holz-Zielscheibe, Stiel wackelt, Makro |
+| 0–3,95 s | Echtes 3D-Intro (three.js): Über-die-Schulter-Schwenk, Kamera fliegt seitlich mit der rotierenden Axt mit, Einschlag mit Holzsplittern, Bogen um die Scheibe, Makro auf die Klinge |
 | 3,95–7,6 s | Schwarzer Bildschirm, Text baut sich Wort für Wort auf („stecken“, „letztes Jahr“ rot) |
 | 7,6–15,25 s | Strichmännchen wirft 3× auf die Zielscheibe: IN FORM. / GEHEN. / ANFANGEN. – jeweils „Gleicher Körper / Ort / Montag.“ |
 | 15,25–18,05 s | Holzklotz: jedes „NÄCHSTE JAHR“ treibt die Klinge tiefer |
@@ -18,9 +18,11 @@ Hochkant-Kurzvideo (1080×1920, 30 fps, 33,5 s), Bild für Bild per Keyframes au
 
 ## Dateien
 - `scene.html` / `scene.js` – komplette Animation (`render(t)`), im Browser mit Schieberegler scrubbbar
+- `intro3d.js` – 3D-Intro mit three.js: weiche Schatten, Metall-/Holz-Materialien, Volumen-Modelle (Mann, Axt, Zielscheibe auf Staffelei)
+- `lib/three.min.js` – three.js r170 als Browser-Bundle (MIT-Lizenz, `lib/THREE_LICENSE.txt`)
 - `render.js` – rendert alle Frames via Playwright direkt in ffmpeg
 - `stills.js` – einzelne Prüfbilder: `node stills.js ordner 1.0 9.5 …`
-- `audio.py` – Mix aus Stimme und Soundeffekten (keine Musik)
+- `audio.py` – Mix aus Stimme und Soundeffekten (keine Musik): rotierender Axtflug, Einschlag ins Holz, Holzspalten am Klotz – jeweils auf den Einschlag-Frame ausgerichtet
 - `sprechertext.txt` – deutscher Sprechertext (ElevenLabs, Stimme „Brian“, eleven_multilingual_v2)
 - `fonts/` – Montserrat, Anton, Playfair Display, Space Mono (alle OFL)
 

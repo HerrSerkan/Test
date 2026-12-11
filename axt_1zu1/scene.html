@@ -18,7 +18,9 @@ canvas{display:block;width:540px;height:960px;}
 <body>
 <canvas id="c" width="1080" height="1920"></canvas>
 <div id="ctl"><input id="s" type="range" min="0" max="33.5" step="0.033" value="0" style="width:400px"> <span id="v"></span></div>
+<script src="lib/three.min.js"></script>
 <script src="scene.js"></script>
+<script src="intro3d.js"></script>
 <script>
 // Vorschau im Browser: Schieberegler scrubbt die Zeitleiste
 const s=document.getElementById('s'),v=document.getElementById('v');
