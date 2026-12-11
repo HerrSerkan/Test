@@ -407,7 +407,7 @@ function s5(t) {
 // 6 · Startlinie: Pause → aufschauen → alle sind vorne
 function s6(t) {
   bg(t);
-  const t0 = T('es', 35.3), tP = T('es', 37), tB = T('bis'), tU = T('und', 39.5), tM = T('meilenweit');
+  const t0 = T('es', 35.3), tP = T('es', 37), tB = T('bis', 38), tU = T('und', 39.5), tM = T('meilenweit');
   const L = (str, after) => words(str, after - VO - 0.05).map(w => [w[0].toLowerCase(), w[1]]);
   // Kamera zoomt nach dem Aufschauen heraus
   const z = E.io(prog(t, tU - 0.1, tU + 0.9)), sc = lerp(1, 0.52, z);
