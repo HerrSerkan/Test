@@ -23,7 +23,7 @@ Hochkant-Kurzvideo (1080×1920, 30 fps, 48,2 s), Bild für Bild per Keyframes au
 - `scene.html` – lädt `engine.js` (Grundfunktionen, Strichmännchen-Rig) und `scene.js` (alle Szenen + Zeitleiste); im Browser mit Schieberegler scrubbbar
 - `render.js` / `stills.js` – Video bzw. Prüfbilder rendern (Playwright → ffmpeg)
 - `audio.py` – Mix aus Stimme und Soundeffekten (keine Musik)
-- `sprechertext.txt` – deutscher Sprechertext (ElevenLabs, weibliche Stimme „Ava“, eleven_multilingual_v2; Pausen gekürzt, Tempo ×1,17)
+- `sprechertext.txt` – deutscher Sprechertext (ElevenLabs, Stimme „Jessica“, eleven_v3 mit Regie-Tags; Pausen gekürzt, Tempo ×1,25, Kompressor). `WARP` in engine.js/audio.py rechnet die Zeiten der Stimme auf die Animations-Zeitleiste um.
 - `fonts/` – Montserrat u. a. (OFL)
 
 ## Neu bauen
