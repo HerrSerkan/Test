@@ -5,7 +5,8 @@ Ding, Kreide, Zähler-Ticks und Benachrichtigungston werden hier synthetisiert.
 import subprocess, sys, wave, numpy as np
 
 SR = 44100
-DUR = 48.2
+DUR = 48.82
+WARP = [[0, 0], [2.894, 2.86], [5.291, 5.14], [6.617, 6.26], [8.143, 7.88], [10.894, 10.44], [13.23, 12.34], [16.38, 15.36], [18.692, 17.2], [20.012, 18.38], [20.876, 19.32], [21.611, 20.12], [22.931, 21.52], [25.219, 23.94], [26.947, 25.72], [28.438, 27.02], [29.986, 28.58], [31.292, 29.8], [33.375, 31.96], [34.639, 33.26], [36.019, 34.7], [37.071, 35.76], [38.894, 37.6], [40.551, 39.16], [43.382, 42.32], [45.01, 44.1], [46.826, 46.06], [47.322, 46.7], [48.82, 48.2]]  # [neu, alt]
 
 
 def load(path):
@@ -20,6 +21,7 @@ mix = np.zeros((N, 2), np.float32)
 
 
 def place(buf, start, gain=1.0):
+    start = float(np.interp(start, [p[1] for p in WARP], [p[0] for p in WARP]))  # alte Zeit -> neue Zeit
     i = int(start * SR)
     if i < 0 or i >= N:
         return

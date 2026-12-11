@@ -399,12 +399,12 @@ function s11(t) {
 const SCENES = [
   { a: 0, b: 2.75, f: s1 }, { a: 2.75, b: 5.0, f: s2 }, { a: 5.0, b: 12.2, f: s3 }, { a: 12.2, b: 15.25, f: s4 },
   { a: 15.25, b: 21.45, f: s5 }, { a: 21.45, b: 26.9, f: s6 }, { a: 26.9, b: 29.72, f: s7 }, { a: 29.72, b: 35.6, f: s8 },
-  { a: 35.6, b: 39.05, f: s9 }, { a: 39.05, b: 43.95, f: s10 }, { a: 43.95, b: DUR, f: s11 },
+  { a: 35.6, b: 39.05, f: s9 }, { a: 39.05, b: 43.95, f: s10 }, { a: 43.95, b: OLD_DUR, f: s11 },
 ];
 const TD = 0.42; // Dauer eines Übergangs
 const bufA = document.createElement('canvas'), bufB = document.createElement('canvas');
 bufA.width = bufB.width = W; bufA.height = bufB.height = H;
-function render(t) {
+function renderOld(t) {
   const main = cv.getContext('2d');
   main.setTransform(1, 0, 0, 1, 0, 0); main.filter = 'none'; main.globalAlpha = 1; main.globalCompositeOperation = 'source-over';
   let idx = SCENES.findIndex(s => t >= s.a && t < s.b); if (idx < 0) idx = SCENES.length - 1;
@@ -429,6 +429,15 @@ function drawTo(buf, fn) {
   const prev = ctx; ctx = target; try { fn(); vignette(0.5); } finally { ctx = prev; }
 }
 function finish(main, t) {
-  const fo = prog(t, DUR - 1.1, DUR - 0.1, 'io');
+  const fo = prog(t, OLD_DUR - 1.1, OLD_DUR - 0.1, 'io');
   if (fo > 0) { main.save(); main.globalAlpha = fo; main.fillStyle = '#000'; main.fillRect(0, 0, W, H); main.restore(); }
 }
+
+/* Zeit-Umrechnung: neue Stimme (Jessica) → ursprüngliche Animations-Zeitleiste.
+   WARP = [[neu, alt], ...] aus den Wort-Zeitstempeln beider Sprachaufnahmen. */
+function warp(t) {
+  const P = WARP; if (t <= P[0][0]) return P[0][1] + (t - P[0][0]);
+  for (let i = 1; i < P.length; i++) if (t <= P[i][0]) { const [n0, o0] = P[i - 1], [n1, o1] = P[i]; return o0 + (o1 - o0) * (t - n0) / (n1 - n0); }
+  const [n, o] = P[P.length - 1]; return o + (t - n);
+}
+function render(t) { renderOld(warp(t)); }
