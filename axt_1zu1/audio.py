@@ -1,0 +1,81 @@
+"""Tonspur „Axt in der Zielscheibe“: deutsche Stimme + Soundeffekte, KEINE Musik
+(damit eigene Musik, z. B. ein TikTok-Sound, darunter gelegt werden kann).
+Aufruf: python3 audio.py <vo.mp3> <sfx_ordner> <ausgabe.wav>
+"""
+import subprocess, sys, wave, numpy as np
+
+SR = 44100
+DUR = 33.5
+
+
+def load(path):
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-'],
+                         capture_output=True, check=True).stdout
+    return np.frombuffer(raw, dtype=np.float32).reshape(-1, 2).copy()
+
+
+vo_path, sfx_dir, out = [a for a in sys.argv[1:] if not a.startswith('--')][:3]
+N = int(DUR * SR)
+t = np.arange(N) / SR
+mix = np.zeros((N, 2), np.float32)
+
+
+def place(buf, start, gain=1.0):
+    i = int(start * SR)
+    if i < 0 or i >= N:
+        return
+    seg = buf[: N - i] * gain
+    mix[i:i + len(seg)] += seg
+
+
+S = {n: load(f'{sfx_dir}/{n}.mp3') for n in
+     ['axeswing', 'thunk', 'crack', 'flip', 'whoosh', 'impact', 'pop', 'riser', 'click']}
+
+# Intro: Ausholen, Wurf, Einschlag, Schnitte
+place(S['axeswing'], 1.45, 0.7)
+place(S['thunk'], 2.36, 0.9)
+for c in (1.5, 2.4, 3.0):
+    place(S['whoosh'], c - 0.12, 0.3)
+# Schwarzer Text: Klicks pro Wort
+for w in [3.98, 4.19, 4.34, 4.42, 4.59, 4.91, 5.19, 5.56, 5.69, 5.97, 6.33, 6.47, 6.56, 6.93, 7.09]:
+    place(S['click'], w, 0.28)
+place(S['whoosh'], 7.45, 0.4)
+# Drei Würfe auf die Zielscheibe
+for h in (9.27, 11.70, 14.19):
+    place(S['axeswing'], h - 0.36, 0.55)
+    place(S['thunk'], h - 0.02, 0.85)
+# Holzklotz: immer tiefer
+place(S['axeswing'], 15.35, 0.5)
+for i, h in enumerate((15.7, 16.52, 16.9, 17.44)):
+    place(S['thunk'], h - 0.02, 0.8 + 0.05 * i)
+    if i:
+        place(S['crack'], h, 0.35 + 0.15 * i)
+place(S['impact'], 17.44, 0.45)
+# Headlines und rote Wörter
+for p in [8.66, 11.08, 13.65, 15.81, 18.71, 23.31, 26.0, 28.73, 29.99]:
+    place(S['pop'], p - 0.02, 0.5)
+for p in [19.0, 25.10, 27.25]:
+    place(S['pop'], p - 0.02, 0.6); place(S['whoosh'], p - 0.15, 0.22)
+place(S['impact'], 21.05, 0.5)
+# Szenenwechsel
+for p in [15.25, 18.05, 22.55, 25.72, 28.25]:
+    place(S['whoosh'], p - 0.15, 0.4)
+# Laufband: Kalenderblätter
+k = 0
+while 22.6 + k * 0.228 < 25.6:
+    place(S['flip'], 22.6 + k * 0.228, 0.22); k += 1
+place(S['riser'], 24.9, 0.4)
+# Finale
+place(S['impact'], 30.36, 0.65)
+place(S['thunk'], 30.36, 0.7)
+
+mix *= 0.55  # Effekte unter die Stimme legen
+vo = load(vo_path)
+mix[: min(N, len(vo))] += vo[:N]
+peak = float(np.max(np.abs(mix)))
+mix = mix / max(1.0, peak / 0.95)
+mix *= np.clip((DUR - t) / 1.2, 0, 1)[:, None]
+pcm = (np.clip(mix, -1, 1) * 32767).astype('<i2')
+with wave.open(out, 'wb') as w:
+    w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes(pcm.tobytes())
+print('ok', out, 'peak', round(peak, 3))
