@@ -18,7 +18,7 @@ S = {k: load(f'{sfx}/{k}.mp3') for k in ['whoosh', 'pop', 'click', 'impact', 'ri
 def add(k, t, g):
     s = S[k] * g; i = int(t * SR); e = min(N, i + len(s)); mix[i:e] += s[:e - i]
 add('impact', T('gebissen'), 0.35)
-for w, n in [('dein', 1), ('du', 1), ('du', 2), ('aber', 1), ('oxford', 1), ('2004', 1), ('forscher', 1), ('je', 1), ('und', 1), ('wenn', 1)]: add('whoosh', T(w, n) - 0.12, 0.22)
+for w, n in [('dein', 1), ('du', 1), ('du', 2), ('aber', 2), ('oxford', 1), ('2004', 1), ('forscher', 1), ('je', 1), ('und', 1), ('wenn', 1)]: add('whoosh', T(w, n) - 0.12, 0.22)
 for w, n in [('brain', 1), ('47', 1), ('71', 1), ('süchtiger', 1), ('nie', 1), ('30', 1), ('gebissen', 2)]: add('pop', T(w, n), 0.4)
 add('impact', T('test'), 0.3)
 for s in range(4): add('click', T('test') + 0.2 + s, 0.25)

@@ -2,7 +2,7 @@
 const { chromium } = require('playwright'); const { spawn } = require('child_process'); const path = require('path');
 (async () => {
   const out = process.argv[2] || 'video_noaudio.mp4', FPS = 30;
-  const b = await chromium.launch(); const pg = await b.newPage();
+  const b = await chromium.launch({ args: ['--allow-file-access-from-files'] }); const pg = await b.newPage();
   pg.on('pageerror', e => console.error('PAGEERR', e.message));
   await pg.goto('file://' + path.resolve(__dirname, 'scene.html'));
   await pg.evaluate(() => loadFonts());

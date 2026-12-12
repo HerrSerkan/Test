@@ -2,7 +2,7 @@
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
 (async () => {
   const [out, ...ts] = process.argv.slice(2); fs.mkdirSync(out, { recursive: true });
-  const b = await chromium.launch(); const pg = await b.newPage();
+  const b = await chromium.launch({ args: ['--allow-file-access-from-files'] }); const pg = await b.newPage();
   pg.on('pageerror', e => console.error('PAGEERR', e.message)); pg.on('console', m => m.type() === 'error' && console.error('CONSOLE', m.text()));
   await pg.goto('file://' + path.resolve(__dirname, 'scene.html')); await pg.evaluate(() => loadFonts());
   for (const t of ts) {
