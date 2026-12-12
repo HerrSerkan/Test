@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Ein kleiner Punkt</title>
+<style>
+@font-face{font-family:M;font-weight:700;src:url(fonts/montserrat-latin-700-normal.woff2) format('woff2');}
+@font-face{font-family:M;font-weight:800;src:url(fonts/montserrat-latin-800-normal.woff2) format('woff2');}
+@font-face{font-family:M;font-weight:900;src:url(fonts/montserrat-latin-900-normal.woff2) format('woff2');}
+@font-face{font-family:A;font-weight:400;src:url(fonts/anton-latin-400-normal.woff2) format('woff2');}
+@font-face{font-family:P;font-weight:900;font-style:italic;src:url(fonts/playfair-display-latin-900-italic.woff2) format('woff2');}
+@font-face{font-family:S;font-weight:700;src:url(fonts/space-mono-latin-700-normal.woff2) format('woff2');}
+html,body{margin:0;background:#000;}
+canvas{display:block;width:540px;height:960px;}
+#ctl{position:fixed;left:560px;top:10px;color:#ccc;font:14px sans-serif}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<div id="ctl"><input id="s" type="range" min="0" max="47.9" step="0.033" value="0" style="width:400px"> <span id="v"></span></div>
+
+<script src="engine.js"></script>
+<script src="scene.js"></script>
+
+<script>
+// Vorschau im Browser: Schieberegler scrubbt die Zeitleiste
+const s=document.getElementById('s'),v=document.getElementById('v');
+loadFonts().then(()=>{const f=()=>{render(+s.value);v.textContent=(+s.value).toFixed(2)+' s'};s.oninput=f;f();});
+</script>
+</body>
+</html>
