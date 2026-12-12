@@ -207,46 +207,84 @@ function sceneMovie(t) {
     ctx.restore();
   }
 }
-function timerPhone(t, a = 1) {
+// Herzschlag: zwei Schläge pro Periode, Rate steigt mit k (0..1)
+function heartbeat(t, k) { const per = lerp(0.9, 0.42, k), ph = (t % per) / per; return Math.max(Math.exp(-(((ph) / 0.06) ** 2)), 0.6 * Math.exp(-(((ph - 0.22) / 0.06) ** 2))); }
+function redEdges(a) { if (a <= 0) return; const g = ctx.createRadialGradient(W / 2, H_ / 2, H_ * 0.28, W / 2, H_ / 2, H_ * 0.72); g.addColorStop(0, 'rgba(255,0,30,0)'); g.addColorStop(1, `rgba(200,0,30,${Math.min(0.75, a)})`); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H_); }
+function shakeAt(t, t0, amp = 22, d = 0.35) { const k = prog(t, t0, t0 + d); if (t < t0 || k >= 1) return [0, 0]; const f = (1 - k) * amp; return [Math.sin(t * 91) * f, Math.cos(t * 77) * f]; }
+function timerPhone(t, a = 1, tT = 0) {
   const sec = Math.min(31, Math.max(28, Math.floor(t - 1.8))), red = sec >= 30;
+  const fr = (t - 1.8) % 1, pop = 1 + 0.12 * Math.exp(-fr * 9) * (t > tT + 0.3 ? 1 : 0);
   const cx = 540, cy = 1072;
   ctx.save(); ctx.globalAlpha *= a;
+  // Sekundenring um das Handy
+  ctx.save(); ctx.lineWidth = 10; ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.beginPath(); ctx.arc(cx, cy, 420, 0, 7); ctx.stroke();
+  ctx.strokeStyle = red ? RED : '#fff'; ctx.shadowColor = red ? RED_GLOW : 'rgba(255,255,255,0.7)'; ctx.shadowBlur = 24; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.arc(cx, cy, 420, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * fr); ctx.stroke(); ctx.restore();
   phone(cx, cy, 360, 675, { lw: 9, fill: '#0b0b0e' }, () => {
     ctx.font = '700 24px M'; ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.textAlign = 'center'; ctx.letterSpacing = '3px'; ctx.fillText('LÄUFT', 0, -55);
-    ctx.letterSpacing = '0px'; ctx.font = '900 112px M'; ctx.fillStyle = red ? RED : '#fff'; ctx.shadowColor = red ? RED_GLOW : 'rgba(255,255,255,0.6)'; ctx.shadowBlur = 22; ctx.textBaseline = 'middle'; ctx.fillText('0:' + sec, 0, 30);
+    ctx.letterSpacing = '0px'; ctx.save(); ctx.translate(0, 30); ctx.scale(pop, pop); ctx.font = '900 112px M'; ctx.fillStyle = red ? RED : '#fff'; ctx.shadowColor = red ? RED_GLOW : 'rgba(255,255,255,0.6)'; ctx.shadowBlur = 22 + 30 * (pop - 1) * 8; ctx.textBaseline = 'middle'; ctx.fillText('0:' + sec, 0, 0); ctx.restore();
   });
-  // Finger unten, der nicht wischt
+  // Finger unten: zittert, will wischen – tut es aber nicht
+  const tr = clamp((t - tT) / 3) * 7, fx = Math.sin(t * 53) * tr, fy = Math.sin(t * 2.3) * 18 * clamp((t - tT) / 3);
+  ctx.translate(fx, fy);
   ctx.fillStyle = '#fff'; ctx.shadowColor = 'rgba(255,255,255,0.8)'; ctx.shadowBlur = 16; ctx.beginPath(); ctx.roundRect(510, 1385, 62, 360, 31); ctx.fill();
   ctx.shadowBlur = 0; ctx.strokeStyle = '#555'; ctx.lineWidth = 4; ctx.beginPath(); ctx.roundRect(522, 1393, 38, 52, 14); ctx.stroke();
   ctx.restore();
 }
 function sceneTest(t) {
   darkBg(); stars(t, 0.6);
-  const tT = Tn('test'), tDu = Tn('du', 4), t30 = Tn('30'), tO = Tn('ohne');
-  // „EIN TEST.“ riesig, verschwindet wenn „du schaust“ kommt
+  const tT = Tn('test'), tDu = Tn('du', 4), t30 = Tn('30'), tO = Tn('ohne'), tEnd = Tn('wenn');
+  const k = prog(t, tT, tEnd), hb = heartbeat(t, k);
+  // Kamera schiebt sich langsam aufs Handy, pulsiert im Herzschlag
+  const [sx, sy] = shakeAt(t, t30, 26), [sx2, sy2] = shakeAt(t, tT, 18, 0.25);
+  const z = 1 + 0.16 * E.io(k) + 0.012 * hb;
+  ctx.save(); ctx.translate(540 + sx + sx2, 1072 + sy + sy2); ctx.scale(z, z); ctx.translate(-540, -1072);
+  if (t > tT - 0.1) timerPhone(t, prog(t, tT - 0.1, tT + 0.2), tT);
+  ctx.restore();
+  redEdges((0.12 + 0.45 * k) * hb + (t > t30 ? 0.18 : 0));
+  if (t > t30 && t < t30 + 0.18) { ctx.fillStyle = `rgba(255,30,50,${0.35 * (1 - (t - t30) / 0.18)})`; ctx.fillRect(0, 0, W, H_); }
+  ctx.save(); ctx.translate(sx, sy);
   fadeBlock(t, tDu - 0.1, () => bigLine('EIN TEST.', W / 2, 322, t, tT, { size: 210, align: 'center', from: 1.3 }), 0.2);
-  if (t > tT - 0.1) timerPhone(t, prog(t, tT - 0.1, tT + 0.2));
   HD(t, [['du', tDu], ['schaust', Tn('schaust')], ['seit', Tn('schaust') + 0.15]], 280, { size: 50 });
-  bigLine('30+ SEKUNDEN', HX, 395, t, t30, { color: 'red', size: 120 });
+  bigLine('30+ SEKUNDEN', HX, 395, t, t30, { color: 'red', size: 120, burst: true });
   HD(t, [['ohne', tO], ['zu', Tn('zu', 4)], ['wischen.', Tn('wischen')]], 500, { size: 46 });
+  ctx.restore();
 }
 function sceneEnd(t) {
   darkBg(); stars(t, 0.6);
   const tW = Tn('wenn'), tL = Tn('lang'), tA = Tn('angefühlt'), tG = Tn('gebissen', 2);
-  const z = 1 + 2.4 * prog(t, tG + 0.25, DUR, 'io');
-  ctx.save(); ctx.translate(540, 1500); ctx.scale(z, z); ctx.translate(-540, -1500);
+  const k = prog(t, tW, tG), hb = heartbeat(t, 0.6 + 0.4 * k);
+  const [sx, sy] = shakeAt(t, tG, 40, 0.5), [lx, ly] = shakeAt(t, tL, 12, 0.3);
+  // Kamera: erst langsamer Push, nach dem Biss schneller Zoom aufs Handgelenk
+  const z = (1 + 0.12 * E.io(k) + 0.01 * hb) * (1 + 2.4 * prog(t, tG + 0.2, DUR, 'io'));
+  ctx.save(); ctx.translate(540 + sx + lx, 1500 + sy + ly); ctx.scale(z, z); ctx.translate(-540, -1500);
+  // Zombies schlurfen von beiden Seiten heran und kreisen die Figur ein
+  const close = E.out(prog(t, tW, tG + 0.1));
+  [[-260, 0, -1], [-120, 1, -1], [-380, 2, -1], [1340, 5, 1], [1200, 6, 1], [1460, 7, 1]].forEach(([x0, i, side]) => {
+    const target = side < 0 ? 250 + i * 55 : 700 + (i - 5) * 55;
+    shambler(lerp(x0, target, close), t, i, { screen: true, alpha: 0.4 + 0.5 * close, col: '#8d8d93' });
+  });
+  const g = ctx.createRadialGradient(470, 1430, 10, 470, 1430, 300); g.addColorStop(0, `rgba(255,255,255,${0.2 - 0.12 * close})`); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.fillRect(0, 1100, W, 600);
   ground(1575);
-  const P = { ...POSE.stand, aRs: 86, aRe: 4, aLs: 70, aLe: 10, lean: 2, head: 8 };
-  const r = figure(470, 1575, P, { s: 0.85, col: '#fff', glow: 28 });
-  ctx.save(); ctx.translate(r.hand[0] + 12, r.hand[1] - 10); ctx.rotate(-0.3); ctx.fillStyle = '#9fc4ff'; ctx.shadowColor = '#9fc4ff'; ctx.shadowBlur = 24; ctx.fillRect(-14, -26, 30, 52); ctx.restore();
-  // Bissring am Handgelenk
-  if (t > tG) { ctx.save(); const p = prog(t, tG, tG + 0.3, 'out'); ctx.strokeStyle = RED; ctx.shadowColor = RED; ctx.shadowBlur = 18; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(r.hand[0] - 20, r.hand[1], 75 * p, 0, 7); ctx.stroke();
+  const bitten = prog(t, tG, tG + 0.4);
+  const P = { ...POSE.stand, aRs: 86, aRe: 4, aLs: 70, aLe: 10, lean: 2 + 22 * bitten, head: 8 + 20 * bitten };
+  const col = bitten > 0 ? `rgb(${Math.round(lerp(255, 160, bitten))},${Math.round(lerp(255, 160, bitten))},${Math.round(lerp(255, 166, bitten))})` : '#fff';
+  const r = figure(470, 1575, P, { s: 0.85, col, glow: 28 * (1 - 0.6 * bitten) });
+  ctx.save(); ctx.translate(r.hand[0] + 12, r.hand[1] - 10); ctx.rotate(-0.3); ctx.fillStyle = '#9fc4ff'; ctx.shadowColor = '#9fc4ff'; ctx.shadowBlur = 24 + 20 * hb; ctx.fillRect(-14, -26, 30, 52); ctx.restore();
+  // Bissring am Handgelenk, pulsiert
+  if (t > tG) { ctx.save(); const p = prog(t, tG, tG + 0.3, 'out'), pu = 1 + 0.12 * hb; ctx.strokeStyle = RED; ctx.shadowColor = RED; ctx.shadowBlur = 18 + 20 * hb; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(r.hand[0] - 20, r.hand[1], 75 * p * pu, 0, 7); ctx.stroke();
     ctx.fillStyle = RED; for (let i = 0; i < 8; i++) { const a = i / 8 * 6.28; ctx.beginPath(); ctx.arc(r.hand[0] - 20 + Math.cos(a) * 22, r.hand[1] + Math.sin(a) * 12, 4 * p, 0, 7); ctx.fill(); } ctx.restore(); }
   ctx.restore();
+  redEdges(0.25 * hb + 0.35 * k + 0.3 * bitten);
+  // Biss: roter Blitz + Farbversatz
+  if (t > tG && t < tG + 0.25) { const f = 1 - (t - tG) / 0.25; ctx.fillStyle = `rgba(255,20,40,${0.5 * f})`; ctx.fillRect(0, 0, W, H_);
+    ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = 0.5 * f; ctx.drawImage(cv, 14 * f, 0); ctx.restore(); }
+  ctx.save(); ctx.translate(sx * 0.6, sy * 0.6);
   HD(t, [['wenn', tW], ['sich', Tn('sich')], ['das', Tn('das', 3)]], 280, { size: 50 });
-  bigLine('LANG…', W / 2, 390, t, tL, { size: 130, align: 'center', burst: true });
+  bigLine('LANG…', W / 2, 390, t, tL, { size: 130 + 30 * prog(t, tL, tG), align: 'center', burst: true });
   HD(t, [['angefühlt', tA], ['hat,', Tn('hat', 3)], ['wurdest', Tn('wurdest')], ['du', Tn('du', 5)], ['schon', Tn('schon', 3)]], 500, { size: 46 });
-  bigLine('GEBISSEN.', W / 2, 625, t, tG, { color: 'red', size: 140, align: 'center', burstR: 170 });
+  bigLine('GEBISSEN.', W / 2, 625, t, tG, { color: 'red', size: 140 + 18 * hb * (t > tG + 0.3 ? 1 : 0), align: 'center', burstR: 170 });
+  ctx.restore();
 }
 
 /* ======================= Zeitleiste ======================= */
@@ -256,7 +294,7 @@ const SCENES = [
   { a: Tn('heute') + 0.15, f: sceneNow }, { a: Tn('forscher'), f: scene71 }, { a: Tn('je'), f: sceneBars },
   { a: Tn('und', 1), f: sceneMovie }, { a: Tn('also') + 0.15, f: sceneTest }, { a: Tn('wenn'), f: sceneEnd },
 ];
-const HARD = new Set([0, 1, 2, 3, 4, 5, 7, 11]); // harte Schnitte (Intro, Textblock, Test); sonst weiche Blende
+const HARD = new Set([0, 1, 2, 3, 4, 5, 7, 11, 12]); // harte Schnitte (Intro, Textblock, Test); sonst weiche Blende
 function render(t) {
   ctx.save(); ctx.clearRect(0, 0, W, H_);
   let i = 0; for (let k = 0; k < SCENES.length; k++) if (t >= SCENES[k].a) i = k;
