@@ -1,6 +1,6 @@
 // Astronaut-Edit – Canvas 1080x1920, 30 fps, Keyframes
 // render(t) zeichnet exakt das Bild zum Zeitpunkt t (Sekunden). Kein Zufall ohne Seed → deterministisch.
-const W = 1080, H = 1920, DUR = 47.9;
+const W = 1080, H = 1920, DUR = 27.3;
 const cv = document.getElementById('c');
 let ctx = cv.getContext('2d');
 const RED = '#ff2d4b', RED_GLOW = 'rgba(255,40,70,0.9)';
