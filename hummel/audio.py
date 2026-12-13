@@ -21,18 +21,18 @@ def buzz(dur, f0=210, fade=0.15):
     env = np.minimum(1, np.minimum(x / fade, (dur - x) / fade)); return (s * env).astype(np.float32)
 add(buzz(SENT[1] + 0.6), 0, 0.10); add(buzz(WT(1, 4) - SENT[1] + 0.1, 180), SENT[1], 0.07)
 add('impact', WT(1, 4), 0.32)
-for i in [2, 3, 4, 5, 6, 9, 12, 14]: add('whoosh', SENT[i] - 0.12, 0.2)
-for i, k in [(3, 5), (4, 9), (5, 3), (6, 5), (7, 7), (8, 4), (9, 3), (10, 5), (11, 6), (12, 3), (13, 3)]: add('pop', WT(i, k), 0.38)
-add('impact', WT(3, 6), 0.25); add('impact', WT(11, 9), 0.35)   # Zusammenbruch, NICHT GEFUNDEN
+for i in [2, 3, 4, 5, 6, 8, 10]: add('whoosh', SENT[i] - 0.12, 0.2)
+for i, k in [(3, 5), (4, 9), (5, 3), (6, 5), (7, 2), (7, 3), (8, 3), (9, 3), (10, 0)]: add('pop', WT(i, k), 0.38)
+add('impact', WT(3, 6), 0.25); add('impact', WT(10, 1), 0.35)   # Zusammenbruch, LOS!
 # Zähler: Klick je Liegestütz (gleicher Takt wie reps() in scene.js)
-for t0, t1 in [(SENT[6] + 0.2, SENT[9]), (SENT[14] + 0.4, DUR)]:
+for t0, t1, per in [(SENT[6] + 0.2, SENT[8], 0.62), (SENT[10] + 0.3, DUR - 0.3, 0.55)]:
     n = 1
-    while t0 + (n - 0.5) * 0.62 < t1: add('click', t0 + (n - 0.5) * 0.62, 0.28); n += 1
+    while t0 + (n - 0.5) * per < t1: add('click', t0 + (n - 0.5) * per, 0.28); n += 1
 # Stich-Szene: Summen beim Anflug, Treffer, Kalender rattert
-add(buzz(WT(12, 1) + 1.2 - (SENT[12] - 0.2), 230), SENT[12] - 0.2, 0.09); add('impact', WT(12, 1), 0.35)
-for k in range(14): add('click', SENT[13] + 0.1 + k * (WT(13, 5) + 0.15 - SENT[13]) / 14, 0.14)
-add('riser', SENT[13] - 0.3, 0.16)
-add(buzz(DUR - SENT[14] - 1.0, 240), SENT[14] + 1.0, 0.06)
+add(buzz(WT(8, 1) + 1.2 - (SENT[8] - 0.2), 230), SENT[8] - 0.2, 0.09); add('impact', WT(8, 1), 0.35)
+for k in range(14): add('click', SENT[9] + 0.1 + k * (WT(9, 5) + 0.15 - SENT[9]) / 14, 0.14)
+add('riser', SENT[9] - 0.3, 0.16)
+add(buzz(DUR - SENT[10] - 0.3, 240), SENT[10] + 0.3, 0.06)
 mix = np.clip(mix, -1, 1)
 w = wave.open(out, 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mix * 32767).astype('<i2').tobytes()); w.close()
 print('ok', DUR)

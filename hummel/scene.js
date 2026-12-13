@@ -3,7 +3,7 @@ const H_ = 1920, GY = 1500;                       // Bodenlinie
 const SI = SENT.map(s => WORDS.findIndex(w => w[1] === s));
 const WT = (i, k = 0) => WORDS[SI[i] + k][1];       // Zeit des k-ten Wortes in Satz i
 const WS = (i, k) => WORDS[SI[i] + k][0];
-const APP_NAME = 'Deine App';                      // Platzhalter – App-Name/Logo kommt vom Nutzer
+                      // Platzhalter – App-Name/Logo kommt vom Nutzer
 function hdr(t, i, a, b, y = 280, o = {}) { const ws = []; for (let k = a; k <= b; k++) ws.push([WS(i, k), WT(i, k)]); header(ws, o.x ?? HX, y, t, { size: o.size || 50, align: o.align }); }
 function noise(t, a = 0.05) { const r = rng(Math.floor(t * 30) + 1); ctx.save(); ctx.globalAlpha = a; for (let i = 0; i < 700; i++) { ctx.fillStyle = r() > 0.5 ? '#fff' : '#000'; ctx.fillRect(r() * W, r() * H_, 2, 2); } ctx.restore(); }
 function bg(t) { darkBg(); stars(t, 0.7); }
@@ -255,89 +255,17 @@ function flag(x, y, a, t, label) {
   ctx.shadowBlur = 10; ctx.font = '900 34px M'; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText(label, x + 40, y + 300); ctx.restore();
 }
 function sceneNight(t) {
-  bg(t); const t0 = SENT[6], tApp = SENT[7], tUnd = SENT[8];
+  bg(t); const t0 = SENT[6], tU = SENT[7];
   ground(); windowMoon(150, 690);
   const r = reps(t, t0 + 0.2, 0.62), tn = (Math.max(0, t - t0 - 0.2) / 0.62 + 0.5) % 1 * 0.62;
   pushup(300, r.d, { s: 1 });
   counterPhone(880, r.n, t, prog(t, t0 + 0.1, t0 + 0.4), tn);
-  // +1 je Wiederholung zur Flagge
-  const fa = prog(t, WT(8, 4) - 0.1, WT(8, 4) + 0.35);
-  flag(760, 640, fa, t, 'DEIN LAND');
-  if (fa > 0.5) { const u = (tn / 0.62); ctx.save(); ctx.globalAlpha = 1 - u; ctx.fillStyle = '#fff'; ctx.shadowColor = '#fff'; ctx.shadowBlur = 12; ctx.font = '900 46px M'; ctx.textAlign = 'center'; ctx.fillText('+1', 880 - u * 60, GY - 330 - u * 280); ctx.restore(); }
-  // Texte
-  fadeBlock(t, tApp - 0.05, () => { hdr(t, 6, 0, 4, 280); bigLine('KEINER ZUSCHAUT.', HX, 400, t, WT(6, 5), { size: 124 }); }, 0.2);
-  if (t >= tApp - 0.05) fadeBlock(t, tUnd - 0.05, () => { hdr(t, 7, 0, 5, 280); bigLine('JEDEN', HX, 400, t, WT(7, 6), { size: 130, maxW: 900 }); bigLine('LIEGESTÜTZ…', HX, 530, t, WT(7, 7), { size: 130, burst: true }); }, 0.2);
-  if (t >= tUnd - 0.05) { hdr(t, 8, 0, 3, 280); bigLine('DEIN LAND.', HX, 400, t, WT(8, 4), { color: 'red', size: 140 }); }
+  // ab „Und jeder einzelne zählt“: +1 steigt bei jeder Wiederholung auf
+  if (t > tU) { const u = (tn / 0.62); ctx.save(); ctx.globalAlpha = (1 - u) * prog(t, tU, tU + 0.2); ctx.fillStyle = RED; ctx.shadowColor = RED_GLOW; ctx.shadowBlur = 18; ctx.font = '900 58px M'; ctx.textAlign = 'center'; ctx.fillText('+1', 880 - u * 40, GY - 330 - u * 260); ctx.restore(); }
+  fadeBlock(t, tU - 0.05, () => { hdr(t, 6, 0, 4, 280); bigLine('KEINER ZUSCHAUT.', HX, 400, t, WT(6, 5), { size: 124 }); }, 0.2);
+  if (t >= tU - 0.05) { hdr(t, 7, 0, 1, 280); bigLine('EINZELNE', HX, 400, t, WT(7, 2), { size: 124 }); bigLine('ZÄHLT.', HX, 545, t, WT(7, 3), { color: 'red', size: 136, burst: true }); }
 }
 
-/* ======================= Länderkampf ======================= */
-const NATIONS = [ // Name, Start, Tempo, Flagge
-  ['USA', 2496, 9.0, 'us'], ['Großbritannien', 2473, 10.6, 'gb'], ['Frankreich', 2427, 8.0, 'fr'], ['Italien', 2407, 9.4, 'it'], ['Deutschland', 2365, 8.8, 'de'],
-  ['Spanien', 2332, 7.4, 'es'], ['Niederlande', 2305, 6.8, 'nl'], ['Kanada', 2261, 6.4, 'ca'], ['Polen', 2236, 7.0, 'pl']];
-function flagIcon(x, y, k) {
-  const w = 40, h = 27; ctx.save(); ctx.translate(x, y); ctx.beginPath(); ctx.roundRect(0, -h / 2, w, h, 4); ctx.clip();
-  const H3 = (a, b, c) => { ctx.fillStyle = a; ctx.fillRect(0, -h / 2, w, h / 3); ctx.fillStyle = b; ctx.fillRect(0, -h / 6, w, h / 3); ctx.fillStyle = c; ctx.fillRect(0, h / 6, w, h / 3 + 1); };
-  const V3 = (a, b, c) => { ctx.fillStyle = a; ctx.fillRect(0, -h / 2, w / 3, h); ctx.fillStyle = b; ctx.fillRect(w / 3, -h / 2, w / 3, h); ctx.fillStyle = c; ctx.fillRect(2 * w / 3, -h / 2, w / 3 + 1, h); };
-  if (k === 'us') { for (let i = 0; i < 7; i++) { ctx.fillStyle = i % 2 ? '#fff' : '#c8102e'; ctx.fillRect(0, -h / 2 + i * h / 7, w, h / 7 + 0.5); } ctx.fillStyle = '#012169'; ctx.fillRect(0, -h / 2, w * 0.45, h * 0.55); }
-  if (k === 'gb') { ctx.fillStyle = '#012169'; ctx.fillRect(0, -h / 2, w, h); ctx.strokeStyle = '#fff'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(0, -h / 2); ctx.lineTo(w, h / 2); ctx.moveTo(w, -h / 2); ctx.lineTo(0, h / 2); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.fillRect(w / 2 - 6, -h / 2, 12, h); ctx.fillRect(0, -6, w, 12); ctx.fillStyle = '#c8102e'; ctx.fillRect(w / 2 - 3.5, -h / 2, 7, h); ctx.fillRect(0, -3.5, w, 7); }
-  if (k === 'fr') V3('#0055a4', '#fff', '#ef4135'); if (k === 'it') V3('#009246', '#fff', '#ce2b37'); if (k === 'de') H3('#000', '#dd0000', '#ffce00');
-  if (k === 'es') { ctx.fillStyle = '#c60b1e'; ctx.fillRect(0, -h / 2, w, h); ctx.fillStyle = '#ffc400'; ctx.fillRect(0, -h / 4, w, h / 2); }
-  if (k === 'nl') H3('#ae1c28', '#fff', '#21468b'); if (k === 'ca') { V3('#d52b1e', '#fff', '#d52b1e'); ctx.fillStyle = '#d52b1e'; ctx.beginPath(); ctx.arc(w / 2, 0, 5, 0, 7); ctx.fill(); }
-  if (k === 'pl') { ctx.fillStyle = '#fff'; ctx.fillRect(0, -h / 2, w, h / 2); ctx.fillStyle = '#dc143c'; ctx.fillRect(0, 0, w, h / 2); }
-  ctx.restore();
-}
-function board(t, t0, o = {}) {
-  const x = 70, y = o.y ?? 640, w = 940, rowH = 62, a = o.a ?? 1, el = Math.max(0, t - t0);
-  ctx.save(); ctx.globalAlpha *= a;
-  ctx.fillStyle = 'rgba(10,10,12,0.92)'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.shadowColor = 'rgba(255,255,255,0.8)'; ctx.shadowBlur = 18; ctx.beginPath(); ctx.roundRect(x, y, w, 140 + rowH * 9, 26); ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0;
-  ctx.fillStyle = '#fff'; ctx.font = '900 42px M'; ctx.textBaseline = 'middle'; ctx.fillText('LÄNDERKAMPF', x + 36, y + 52);
-  ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.font = '700 20px M'; ctx.fillText('LIEGESTÜTZ-WELTMEISTERSCHAFT', x + 36, y + 92);
-  const live = 0.6 + 0.4 * Math.sin(t * 7); ctx.fillStyle = RED; ctx.globalAlpha *= 1; ctx.beginPath(); ctx.arc(x + w - 118, y + 52, 9 * live, 0, 7); ctx.fill(); ctx.font = '900 28px M'; ctx.fillText('LIVE', x + w - 100, y + 54);
-  const sc = NATIONS.map(([n, b, v], i) => b + v * el + Math.floor(Math.sin(el * 3 + i) * 2) + (i === 1 ? Math.max(0, el - 1.5) * 6 : 0));
-  // weiche Rangposition (für flüssiges Umsortieren)
-  NATIONS.forEach(([name, , , fk], i) => {
-    let rank = 0; sc.forEach((s2, j) => { if (j !== i) rank += 1 / (1 + Math.exp(-(s2 - sc[i]) / 3)); });
-    const yy = y + 150 + rank * rowH;
-    if (o.hide === i) return;
-    ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.font = '800 26px M'; ctx.textAlign = 'left'; ctx.fillText(String(Math.round(rank) + 1), x + 40, yy);
-    flagIcon(x + 86, yy, fk);
-    ctx.fillStyle = '#fff'; ctx.font = '800 30px M'; ctx.fillText(name, x + 146, yy);
-    ctx.textAlign = 'right'; ctx.font = '900 30px M'; ctx.fillText(String(Math.floor(sc[i])), x + w - 40, yy); ctx.textAlign = 'left';
-  });
-  ctx.restore();
-  return { x, y, w, h: 140 + rowH * 9, sc };
-}
-function sceneBattle(t) {
-  bg(t); const t0 = SENT[9], tF = SENT[10], tT = SENT[11], tEr = WT(11, 6);
-  const zoomIn = E.out(prog(t, t0, t0 + 0.5));
-  const lift = E.io(prog(t, tT - 0.1, tT + 0.4));
-  ctx.save(); ctx.translate(540, 1000); const zz = lerp(0.85, 1, zoomIn); ctx.scale(zz, zz); ctx.translate(-540, -1000);
-  const b = board(t, t0, { y: lerp(650, 560, lift) });
-  ctx.restore();
-  // +1 Popups über dem Brett
-  for (let i = 0; i < 3; i++) { const u = ((t - t0) * 1.3 + i / 3) % 1; ctx.save(); ctx.globalAlpha = (1 - u) * 0.85 * (1 - lift); ctx.fillStyle = '#fff'; ctx.shadowColor = '#fff'; ctx.shadowBlur = 10; ctx.font = '900 36px M'; ctx.fillText('+1', 200 + i * 290, 1300 - u * 120); ctx.restore(); }
-  // Pfeil nach oben bei „kämpft“
-  if (t > WT(10, 5) && t < tT) { const p = (t - WT(10, 5)) % 0.6 / 0.6; ctx.save(); ctx.globalAlpha = 1 - p; ctx.fillStyle = '#fff'; ctx.shadowColor = '#fff'; ctx.shadowBlur = 14; ctx.beginPath(); ctx.moveTo(540, 600 - p * 40); ctx.lineTo(515, 640 - p * 40); ctx.lineTo(565, 640 - p * 40); ctx.closePath(); ctx.fill(); ctx.restore(); }
-  // Suche nach dem Typen, der gelacht hat
-  if (t > tT - 0.1) {
-    const sa = prog(t, tT - 0.1, tT + 0.2), q = 'der Typ, der gelacht hat', nch = Math.floor(clamp((t - tT) / (tEr - tT - 0.1)) * q.length), sy = 1430;
-    ctx.save(); ctx.globalAlpha *= sa; ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.fillStyle = '#0b0b0d'; ctx.shadowColor = 'rgba(255,255,255,0.7)'; ctx.shadowBlur = 12; ctx.beginPath(); ctx.roundRect(90, sy - 42, 900, 84, 42); ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0;
-    ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(140, sy - 4, 14, 0, 7); ctx.moveTo(150, sy + 6); ctx.lineTo(164, sy + 20); ctx.stroke();
-    ctx.fillStyle = '#fff'; ctx.font = '700 34px M'; ctx.textBaseline = 'middle'; const s = q.slice(0, nch) + ((t * 2) % 1 < 0.5 ? '|' : ''); ctx.fillText(s, 186, sy + 2); ctx.restore();
-    // kleiner grauer Typ unten
-    figure(540, 1760, { ...POSE.stand, lean: 4, head: 10 }, { s: 0.5, col: '#6f6f76', glow: 0, alpha: sa });
-  }
-  // NICHT GEFUNDEN Stempel
-  if (t > WT(11, 9)) { const p = E.back(clamp((t - WT(11, 9)) / 0.25)); ctx.save(); ctx.translate(540, 1180); ctx.rotate(-0.1); ctx.scale(lerp(2, 1, clamp(p)), lerp(2, 1, clamp(p))); ctx.globalAlpha *= clamp(p * 2);
-    ctx.strokeStyle = RED; ctx.lineWidth = 8; ctx.shadowColor = RED_GLOW; ctx.shadowBlur = 20; ctx.fillStyle = 'rgba(30,0,5,0.75)'; ctx.beginPath(); ctx.roundRect(-330, -58, 660, 116, 14); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = RED; ctx.font = '900 60px M'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('NICHT GEFUNDEN', 0, 4); ctx.restore(); }
-  // Texte
-  fadeBlock(t, tF - 0.05, () => { hdr(t, 9, 0, 2, 280); bigLine('LÄNDERKAMPF.', HX, 400, t, WT(9, 3), { color: 'red', size: 138 }); }, 0.2);
-  if (t >= tF - 0.05) fadeBlock(t, tT - 0.05, () => { hdr(t, 10, 0, 4, 280); bigLine('KÄMPFT', W / 2, 410, t, WT(10, 5), { size: 150, align: 'center', burst: true }); }, 0.2);
-  if (t >= tT - 0.05) { hdr(t, 11, 0, 5, 260); bigLine('ER IST NICHT', W / 2, 370, t, tEr, { size: 120, align: 'center' }); bigLine('MAL DRAUF.', W / 2, 490, t, WT(11, 9), { color: 'red', size: 132, align: 'center' }); }
-}
-
-/* ======================= Der Stich ======================= */
 function cartoonBee(x, y, s, t, a = 1) {
   ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.globalAlpha *= a; ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.shadowColor = 'rgba(255,255,255,0.9)'; ctx.shadowBlur = 12;
   const fl = Math.sin(t * 60) * 0.3; ctx.save(); ctx.rotate(-0.4 + fl); ctx.beginPath(); ctx.ellipse(-6, -36, 16, 26, 0, 0, 7); ctx.stroke(); ctx.restore(); ctx.save(); ctx.rotate(0.3 - fl); ctx.beginPath(); ctx.ellipse(14, -34, 14, 24, 0, 0, 7); ctx.stroke(); ctx.restore();
@@ -352,7 +280,7 @@ function calendar(x, y, n, s = 1, a = 1) {
   ctx.fillStyle = '#121214'; ctx.font = `900 ${n > 99 ? 96 : 110}px M`; ctx.fillText(String(n), 0, 30); ctx.restore();
 }
 function sceneSting(t) {
-  bg(t); const t0 = SENT[12], tSt = WT(12, 1), tE = WT(12, 3), tG = SENT[13], tJ = WT(13, 5);
+  bg(t); const t0 = SENT[8], tSt = WT(8, 1), tE = WT(8, 3), tG = SENT[9], tJ = WT(9, 5);
   ground();
   // Hummel fliegt an, sticht bei „Stich“, fliegt weg
   const inP = E.io(prog(t, t0 - 0.2, tSt)), outP = E.in(prog(t, tSt + 0.35, tSt + 1.2));
@@ -366,46 +294,37 @@ function sceneSting(t) {
   if (t > tSt) { const R = 14 + 46 * spread, pu = 1 + 0.08 * Math.sin(t * 9); ctx.save(); ctx.fillStyle = RED; ctx.shadowColor = RED; ctx.shadowBlur = 30; ctx.beginPath(); ctx.arc(470, GY - 250, R * pu, 0, 7); ctx.fill(); ctx.restore();
     burst(470, GY - 250, t - tSt, 150); }
   calendar(800, 1130, days, lerp(0.55, 1, E.out(prog(t, tE, tE + 0.3))), prog(t, tE - 0.05, tE + 0.2));
-  fadeBlock(t, tG - 0.05, () => { hdr(t, 12, 0, 2, 280); bigLine('EINE SEKUNDE.', W / 2, 400, t, tE, { size: 128, align: 'center' }); }, 0.2);
-  if (t >= tG - 0.05) { bigLine('GIB IHM NICHT', W / 2, 330, t, tG, { size: 126, align: 'center' }); bigLine('EIN GANZES JAHR.', W / 2, 455, t, WT(13, 3), { color: 'red', size: 116, align: 'center' }); }
+  fadeBlock(t, tG - 0.05, () => { hdr(t, 8, 0, 2, 280); bigLine('EINE SEKUNDE.', W / 2, 400, t, tE, { size: 128, align: 'center' }); }, 0.2);
+  if (t >= tG - 0.05) { bigLine('GIB IHM NICHT', W / 2, 330, t, tG, { size: 126, align: 'center' }); bigLine('EIN GANZES JAHR.', W / 2, 455, t, WT(9, 3), { color: 'red', size: 116, align: 'center' }); }
 }
 
-/* ======================= Schluss: App ======================= */
-function appCard(t, t0) {
-  const p = E.back(clamp((t - t0) / 0.4)), a = clamp((t - t0) / 0.25);
-  ctx.save(); ctx.translate(540, 760); ctx.scale(lerp(0.8, 1, p), lerp(0.8, 1, p)); ctx.globalAlpha *= a;
-  ctx.fillStyle = '#fff'; ctx.shadowColor = 'rgba(255,255,255,0.6)'; ctx.shadowBlur = 30; ctx.beginPath(); ctx.roundRect(-430, -150, 860, 300, 40); ctx.fill(); ctx.shadowBlur = 0;
-  // Platzhalter-Icon
-  const ig = ctx.createLinearGradient(-390, -110, -170, 110); ig.addColorStop(0, '#ff4d63'); ig.addColorStop(1, '#b3122b'); ctx.fillStyle = ig; ctx.beginPath(); ctx.roundRect(-390, -110, 220, 220, 48); ctx.fill();
-  ctx.save(); ctx.translate(-280, 0); ctx.strokeStyle = '#fff'; ctx.lineWidth = 12; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-70, 40); ctx.lineTo(40, -10); ctx.moveTo(40, -10); ctx.lineTo(50, 40); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(62, -28, 20, 0, 7); ctx.fill(); ctx.restore();
-  ctx.fillStyle = '#111'; ctx.font = '900 74px M'; ctx.textBaseline = 'middle'; ctx.fillText(APP_NAME, -130, -50);
-  ctx.fillStyle = '#8a8a90'; ctx.font = '700 34px M'; ctx.fillText('Liegestütz-Battles', -130, 12);
-  const pulse = 1 + 0.05 * Math.sin((t - t0) * 6); ctx.save(); ctx.translate(-50, 82); ctx.scale(pulse, pulse); ctx.fillStyle = '#1f7bff'; ctx.beginPath(); ctx.roundRect(-80, -30, 160, 60, 30); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = '900 32px M'; ctx.textAlign = 'center'; ctx.fillText('LADEN', 0, 2); ctx.restore();
-  ctx.restore();
-  // Knopf darunter
-  const b = clamp((t - t0 - 0.2) / 0.3); ctx.save(); ctx.globalAlpha *= b; pill(540, 1000, 'JETZT KOSTENLOS LADEN', 1, 1, { size: 34 }); ctx.restore();
-}
+/* ======================= Schluss ======================= */
 function sceneEnd(t) {
-  bg(t); const t0 = SENT[14];
+  bg(t); const t0 = SENT[10], tL = WT(10, 1);
   ground();
-  appCard(t, t0 + 0.05);
-  const r = reps(t, t0 + 0.4, 0.62), tn = (Math.max(0, t - t0 - 0.4) / 0.62 + 0.5) % 1;
-  pushup(260, r.d, { s: 1 });
-  // Zähler oben
-  const n = r.n + 1, pop = 1 + 0.25 * Math.exp(-tn * 0.62 * 9);
-  ctx.save(); ctx.globalAlpha *= prog(t, t0 + 0.3, t0 + 0.6); ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.font = '900 34px M'; ctx.letterSpacing = '4px'; ctx.fillText('LIEGESTÜTZE', 540, 300); ctx.letterSpacing = '0px';
-  ctx.translate(540, 420); ctx.scale(pop, pop); ctx.fillStyle = '#fff'; ctx.shadowColor = '#fff'; ctx.shadowBlur = 26; ctx.font = '900 150px M'; ctx.textBaseline = 'middle'; ctx.fillText(String(n), 0, 0); ctx.restore();
+  // Lichtkegel von oben
+  const la = prog(t, t0, t0 + 0.5); ctx.save(); ctx.globalAlpha = 0.22 * la; const g = ctx.createLinearGradient(0, 0, 0, GY); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(255,255,255,0.9)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(470, 0); ctx.lineTo(610, 0); ctx.lineTo(820, GY); ctx.lineTo(180, GY); ctx.closePath(); ctx.fill(); ctx.restore();
+  const r = reps(t, t0 + 0.3, 0.55), tn = (Math.max(0, t - t0 - 0.3) / 0.55 + 0.5) % 1;
+  pushup(330, r.d, { s: 1.1 });
+  // großes LEG LOS!
+  bigLine('LEG', W / 2, 520, t, t0, { size: 210, align: 'center' });
+  bigLine('LOS!', W / 2, 740, t, tL, { color: 'red', size: 250, align: 'center', burst: true, burstR: 260 });
+  // Zähler
+  const n = r.n + 1, pop = 1 + 0.25 * Math.exp(-tn * 0.55 * 9);
+  ctx.save(); ctx.globalAlpha *= prog(t, tL + 0.4, tL + 0.8); ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.font = '900 32px M'; ctx.letterSpacing = '4px'; ctx.fillText('LIEGESTÜTZE', 540, 960); ctx.letterSpacing = '0px';
+  ctx.translate(540, 1060); ctx.scale(pop, pop); ctx.fillStyle = '#fff'; ctx.shadowColor = '#fff'; ctx.shadowBlur = 26; ctx.font = '900 110px M'; ctx.textBaseline = 'middle'; ctx.fillText(String(n), 0, 0); ctx.restore();
   // Hummel fliegt davon
-  const bp = prog(t, t0 + 1.0, DUR - 0.3); cartoonBee(lerp(820, 1250, E.in(bp)), lerp(1300, 1000, bp) + Math.sin(t * 12) * 10, 0.9, t, 1 - bp * 0.5);
+  const bp = prog(t, t0 + 0.3, DUR - 0.3); cartoonBee(lerp(860, 1250, E.in(bp)), lerp(1320, 900, bp) + Math.sin(t * 12) * 10, 0.9, t, 1 - bp * 0.5);
 }
 
 /* ======================= Ablauf ======================= */
 const SCENES = [
   { a: 0, f: introA }, { a: SENT[1], f: introB }, { a: WT(1, 4), f: introC }, { a: SENT[2], f: textBlock },
   { a: SENT[3], f: sceneLaugh }, { a: SENT[4], f: sceneAlone }, { a: SENT[5], f: sceneVenom }, { a: SENT[6], f: sceneNight },
-  { a: SENT[9], f: sceneBattle }, { a: SENT[12], f: sceneSting }, { a: SENT[14], f: sceneEnd },
+  { a: SENT[8], f: sceneSting }, { a: SENT[10], f: sceneEnd },
 ];
-const HARD = new Set([0, 1, 2, 3, 4, 6]); // harte Schnitte; sonst weiche Blende
+const HARD = new Set([0, 1, 2, 3, 4, 6, 9]); // harte Schnitte; sonst weiche Blende
 function render(t) {
   ctx.save(); ctx.clearRect(0, 0, W, H_);
   let i = 0; for (let k = 0; k < SCENES.length; k++) if (t >= SCENES[k].a) i = k;
