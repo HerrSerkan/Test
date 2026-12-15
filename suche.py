@@ -13,13 +13,10 @@ def suche(Muster, inText):
     return position
 
 
-def Button1Click():
-    suchwort = input("Suchwort: ")   # statt Edit1.Text
-    txt = input("Text: ")            # statt Edit2.Text
-    if suche(suchwort, txt) == -1:
-        print("Suchwort wurde nicht gefunden")
-    else:
-        print("Suchwort an Stelle " + str(suche(suchwort, txt)) + " im Text gefunden.")
-
-
-Button1Click()
+# Hauptprogramm
+suchwort = input("Suchwort: ")
+txt = input("Text: ")
+if suche(suchwort, txt) == -1:
+    print("Suchwort wurde nicht gefunden")
+else:
+    print("Suchwort an Stelle " + str(suche(suchwort, txt)) + " im Text gefunden.")
