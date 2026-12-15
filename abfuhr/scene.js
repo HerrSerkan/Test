@@ -91,7 +91,7 @@ function sTonight(t) {
     xs.forEach((x, i) => { const isG = i === 4; if (isG) girl(x, GY, POSE.stand, { col: lerp(0, 1, prog(t, tF, tF + 0.4)) > 0.5 ? '#f2f2f4' : GREY, glow: t > tF + 0.2 ? 24 : 0, s: 0.94 }); else (i % 3 === 1 ? girl : (a, b, c, d) => figure(a, b, c, { s: 0.94, col: GREY, glow: 0, f: -1, alpha: 0.85 }))(x, GY, POSE.stand, { s: 0.94, alpha: 0.85 }); });
     const lt = t - tF; redRing(1660, GY - 170, 230, prog(t, tF, tF + 0.2), lt); footRing(1660, prog(t, tF + 0.1, tF + 0.4));
   });
-  fadeBlock(t, 1.4, () => cap('HEUTE ABEND', W / 2, 150, t, WT(0, 1)), 0.3);
+  fadeBlock(t, tF - 0.35, () => cap('HEUTE ABEND', W / 2, 150, t, WT(0, 1)), 0.25);
   cap('DIE HÜBSCHESTE FRAU IM RAUM', W / 2, 240, t, tF);
 }
 /* ======================= 2  Direkt auf sie zu ======================= */

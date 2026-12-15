@@ -178,7 +178,7 @@ function sRun(t) {
   const RW = [[WT(4, 1), 'LAUNE'], [WT(4, 3), 'AUSREDEN'], [WT(4, 5), 'MORGEN']];
   RW.forEach(([tw, w], i) => {
     if (t < tw - 0.12) return; const u = t - (tw - 0.12), end = i < 2 ? RW[i + 1][0] - 0.12 : SENT[5];
-    const a = clamp(u * 6) * (1 - prog(t, end - 0.05, end + 0.15)); if (a <= 0) return;
+    const a = clamp(u * 6) * (1 - prog(t, end - 0.2, end - 0.02)); if (a <= 0) return;
     text(w, 700 - u * 90, 1040, { size: 104, w: 900, color: 'rgba(210,213,220,0.95)', glow: 'rgba(255,255,255,0.3)', glowSize: 20, alpha: a, scale: lerp(1.15, 1, clamp(u * 5)), blur: (1 - clamp(u * 5)) * 8 });
   });
   const ph = lt * 13; hero(hx, gy - Math.abs(Math.sin(ph)) * 18, runPose(ph), { s: 0.8 });
