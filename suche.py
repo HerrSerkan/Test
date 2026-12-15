@@ -14,8 +14,8 @@ def suche(Muster, inText):
 
 
 # Hauptprogramm
-suchwort = input("Suchwort: ")
-txt = input("Text: ")
+suchwort = input("Suchwort: ").strip()
+txt = input("Text: ").strip()
 if suche(suchwort, txt) == -1:
     print("Suchwort wurde nicht gefunden")
 else:
