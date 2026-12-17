@@ -64,7 +64,8 @@ function counter(x, y, label, value, a = 1, o = {}) {
 function title(str, x, y, t, t0, o = {}) { if (t < t0) return; const p = prog(t, t0, t0 + 0.45, 'out'); text(str, x, y, { size: o.size || 60, w: 900, ls: 4, alpha: p, blur: (1 - p) * 8, glow: 'rgba(255,255,255,0.6)', glowSize: 30 }); }
 
 /* ---------- Requisiten ---------- */
-function strokeStyle(a = 1, lw = 4) { ctx.strokeStyle = WH; ctx.lineWidth = lw; ctx.shadowColor = 'rgba(255,255,255,0.7)'; ctx.shadowBlur = 12; ctx.globalAlpha *= a; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; }
+let SCOL = null; // optionale Linienfarbe für Symbole
+function strokeStyle(a = 1, lw = 4) { ctx.strokeStyle = SCOL || WH; ctx.lineWidth = lw; ctx.shadowColor = SCOL || 'rgba(255,255,255,0.7)'; ctx.shadowBlur = 12; ctx.globalAlpha *= a; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; }
 // Icons (Strichzeichnung, Mittelpunkt x,y, Größe r)
 function icon(kind, x, y, r = 22, a = 1) {
   if (a <= 0) return; ctx.save(); ctx.translate(x, y); strokeStyle(a, Math.max(2, r * 0.13)); const k = r;
@@ -74,17 +75,17 @@ function icon(kind, x, y, r = 22, a = 1) {
     case 'cam': ctx.roundRect(-k * .8, -k * .45, k * 1.6, k * 1.05, k * .15); ctx.moveTo(k * .3, 0); ctx.arc(0, k * .07, k * .3, 0, 7); ctx.moveTo(-k * .3, -k * .45); ctx.lineTo(-k * .2, -k * .65); ctx.lineTo(k * .2, -k * .65); ctx.lineTo(k * .3, -k * .45); break;
     case 'mic': ctx.roundRect(-k * .25, -k * .75, k * .5, k * .9, k * .25); ctx.moveTo(-k * .5, -k * .05); ctx.quadraticCurveTo(-k * .5, k * .45, 0, k * .45); ctx.quadraticCurveTo(k * .5, k * .45, k * .5, -k * .05); ctx.moveTo(0, k * .45); ctx.lineTo(0, k * .75); break;
     case 'chart': ctx.moveTo(-k * .75, -k * .7); ctx.lineTo(-k * .75, k * .7); ctx.lineTo(k * .75, k * .7); ctx.moveTo(-k * .5, k * .3); ctx.lineTo(-k * .1, -k * .1); ctx.lineTo(k * .15, k * .15); ctx.lineTo(k * .6, -k * .45); break;
-    case 'music': ctx.moveTo(-k * .25, k * .45); ctx.lineTo(-k * .25, -k * .6); ctx.lineTo(k * .55, -k * .75); ctx.lineTo(k * .55, k * .3); ctx.moveTo(-k * .25, -k * .25); ctx.lineTo(k * .55, -k * .4); ctx.stroke(); ctx.fillStyle = WH; ctx.beginPath(); ctx.ellipse(-k * .45, k * .5, k * .22, k * .16, -0.4, 0, 7); ctx.ellipse(k * .35, k * .35, k * .22, k * .16, -0.4, 0, 7); ctx.fill(); ctx.beginPath(); break;
+    case 'music': ctx.moveTo(-k * .25, k * .45); ctx.lineTo(-k * .25, -k * .6); ctx.lineTo(k * .55, -k * .75); ctx.lineTo(k * .55, k * .3); ctx.moveTo(-k * .25, -k * .25); ctx.lineTo(k * .55, -k * .4); ctx.stroke(); ctx.fillStyle = SCOL || WH; ctx.beginPath(); ctx.ellipse(-k * .45, k * .5, k * .22, k * .16, -0.4, 0, 7); ctx.ellipse(k * .35, k * .35, k * .22, k * .16, -0.4, 0, 7); ctx.fill(); ctx.beginPath(); break;
     case 'pen': ctx.moveTo(-k * .6, k * .6); ctx.lineTo(k * .45, -k * .45); ctx.lineTo(k * .65, -k * .25); ctx.lineTo(-k * .4, k * .8); ctx.lineTo(-k * .7, k * .75); ctx.closePath(); break;
     case 'tool': ctx.moveTo(-k * .6, k * .6); ctx.lineTo(k * .2, -k * .2); ctx.moveTo(k * .2, -k * .2); ctx.arc(k * .4, -k * .4, k * .28, 2.4, 2.4 + 5); break;
     case 'key': ctx.arc(-k * .4, 0, k * .28, 0, 7); ctx.moveTo(-k * .12, 0); ctx.lineTo(k * .75, 0); ctx.moveTo(k * .5, 0); ctx.lineTo(k * .5, k * .25); ctx.moveTo(k * .7, 0); ctx.lineTo(k * .7, k * .25); break;
     case 'bulb': ctx.arc(0, -k * .2, k * .55, Math.PI * 0.8, Math.PI * 2.2); ctx.lineTo(k * .25, k * .55); ctx.lineTo(-k * .25, k * .55); ctx.closePath(); ctx.moveTo(-k * .22, k * .75); ctx.lineTo(k * .22, k * .75); ctx.moveTo(-k * .12, k * .3); ctx.lineTo(-k * .12, -k * .1); ctx.lineTo(k * .12, -k * .1); ctx.lineTo(k * .12, k * .3); break;
     case 'warn': ctx.moveTo(0, -k * .75); ctx.lineTo(k * .8, k * .6); ctx.lineTo(-k * .8, k * .6); ctx.closePath(); ctx.moveTo(0, -k * .25); ctx.lineTo(0, k * .15); ctx.moveTo(0, k * .37); ctx.lineTo(0, k * .4); break;
-    case 'dollar': ctx.arc(0, 0, k * .8, 0, 7); ctx.stroke(); text('€', 0, 2, { size: k * 1.0, w: 900 }); ctx.beginPath(); break;
+    case 'dollar': ctx.arc(0, 0, k * .8, 0, 7); ctx.stroke(); text('€', 0, 2, { size: k * 1.0, w: 900, color: SCOL || WH }); ctx.beginPath(); break;
     case 'heart': ctx.moveTo(0, k * .6); ctx.bezierCurveTo(-k * .9, 0, -k * .5, -k * .75, 0, -k * .3); ctx.bezierCurveTo(k * .5, -k * .75, k * .9, 0, 0, k * .6); break;
     case 'star': for (let i = 0; i < 10; i++) { const rr = i % 2 ? k * .35 : k * .75, an = -Math.PI / 2 + i * Math.PI / 5; ctx.lineTo(Math.cos(an) * rr, Math.sin(an) * rr); } ctx.closePath(); break;
     case 'target': ctx.arc(0, 0, k * .75, 0, 7); ctx.moveTo(k * .4, 0); ctx.arc(0, 0, k * .4, 0, 7); ctx.moveTo(k * .1, 0); ctx.arc(0, 0, k * .1, 0, 7); break;
-    case 'q': ctx.stroke(); text('?', 0, 2, { size: k * 1.3, w: 900 }); ctx.beginPath(); break;
+    case 'q': ctx.stroke(); text('?', 0, 2, { size: k * 1.3, w: 900, color: SCOL || WH }); ctx.beginPath(); break;
   }
   ctx.stroke(); ctx.restore();
 }

@@ -88,11 +88,19 @@ function v0(t) {
       const dim = t > tf && k !== hi ? 0.35 : 1;
       if (pop > 0) pawn(x, y, { s: 0.55 * pop, col: on ? (t > tg ? GOLD : WH) : GREY, glow: on ? 30 : 0, glowCol: t > tg ? GOLD : undefined, alpha: dim, arm: on && t > tg ? 160 : undefined, armL: on && t > tg ? 160 : undefined });
     });
+    const SK = [[2, 'code'], [7, 'cam'], [10, 'mic'], [19, 'pen'], [22, 'music'], [27, 'chart'], [4, 'tool'], [25, 'heart']];
+    SK.forEach(([k, kind], j) => { const [x, y] = GRID0[k]; sym(kind, x, y - 95, 24, t, WT(0, 7) + j * 0.07, WH, { a: t > tf ? 0.35 : 1, ping: false }); });
     if (t > tg) { goldGlow(hx, hy - 140, 140, prog(t, tg, tg + 0.2)); diamond(hx, hy - 150 - 10 * Math.sin(t * 5), 0.7 * prog(t, tg, tg + 0.25, 'back')); }
   });
 }
 // 1 – Die meisten finden es nie … an ihren Schwächen arbeiten
 function v1(t) {
+  v1a(t);
+  const ts = WT(1, 12), tn = WT(1, 4);
+  sym('q', 150, 760, 34, t, tn, RD); sym('q', 930 - 40, 1010, 28, t, tn + 0.12, RD);
+  sym('warn', 760, 1000, 34, t, ts, RD); sym('warn', 900, 1180, 28, t, ts + 0.1, RD); sym('warn', 560, 940, 26, t, ts + 0.18, RD);
+}
+function v1a(t) {
   const t0 = SENT[1], tn = WT(1, 4), ts = WT(1, 12); bgE(t, t > ts ? 1 : 0);
   const z = lerp(1.15, 1, prog(t, t0, t0 + 3.5, 'out'));
   cam(CX, 1100, z, () => {
@@ -119,6 +127,7 @@ function v2(t) {
     const a = prog(t, tz - 0.1, tz + 0.2, 'back');
     cone(300, a); cone(780, a);
     pawn(300, VY, { s: 1.25 * a, alpha: a }); pawn(780, VY, { s: 1.25 * a, alpha: a, f: -1 });
+    sym('target', 300, VY - 270, 30, t, tz + 0.15, WH); sym('target', 780, VY - 270, 30, t, tz + 0.25, WH);
     // Trennlinie
     ctx.save(); ctx.globalAlpha = 0.35 * a; ctx.strokeStyle = '#fff'; ctx.setLineDash([10, 12]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(CX, 760); ctx.lineTo(CX, VY + 20); ctx.stroke(); ctx.restore();
     // Jahreszähler
@@ -142,7 +151,8 @@ function v3(t) {
     floor(); cone(260, 0.8);
     pawn(260, VY, { s: 1.2, arm: 120 + 20 * Math.sin(t * 6) });
     skillBars(t, 660, t0 + 0.1, tw, 'avg');
-    if (t > td) { const p = prog(t, td, td + 0.3, 'out'); ctx.save(); ctx.globalAlpha = p; ctx.strokeStyle = GREY; ctx.setLineDash([12, 10]); ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(420, VY - 238); ctx.lineTo(900, VY - 238); ctx.stroke(); ctx.restore(); pill(660, VY - 300, 'DURCHSCHNITT', p, { size: 26 }); }
+    ['tool', 'cam', 'pen', 'code', 'mic'].forEach((k, i) => { const bx = 660 + (i - 2) * 88, h = lerp(lerp(30, 160, [0.2, 0.9, 0.1, 0.6, 0.35][i]), 230, prog(t, tw, tw + 1.0, 'io')); sym(k, bx, VY - h - 44, 26, t, t0 + 0.25 + i * 0.08, GREY, { float: 3, ping: false }); });
+    if (t > td) { const p = prog(t, td, td + 0.3, 'out'); ctx.save(); ctx.globalAlpha = p; ctx.strokeStyle = GREY; ctx.setLineDash([12, 10]); ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(420, VY - 238); ctx.lineTo(900, VY - 238); ctx.stroke(); ctx.restore(); pill(660, VY - 390, 'DURCHSCHNITT', p, { size: 26 }); }
   });
 }
 function v4(t) {
@@ -152,6 +162,7 @@ function v4(t) {
     floor(); cone(330, 0.8);
     pawn(330, VY, { s: 1.2, arm: t > ts ? 150 : 100, armL: t > tse ? 150 : undefined });
     skillBars(t, 700, t0 + 0.1, ts, 'rare');
+    sym('star', 520, VY - 560, 30, t, ts + 0.35, GOLD); sym('chart', 880, VY - 470, 30, t, ts + 0.5, GOLD); sym('key', 540, VY - 330, 28, t, ts + 0.65, GOLD); sym('bulb', 870, VY - 250, 26, t, ts + 0.8, GOLD);
     if (t > ts) { goldGlow(700, VY - 640, 160, prog(t, ts + 0.6, ts + 0.9)); diamond(700, VY - 720 - 8 * Math.sin(t * 4), 0.8 * prog(t, ts + 0.6, ts + 0.9, 'back')); }
   });
 }
@@ -171,6 +182,7 @@ function v5(t) {
   });
 }
 // 6 – Der Zweite: eine Sache richtig, bezahlt wie fast niemand
+function v5sym(t) { const tb = WT(5, 10); [[150, 760], [330, 700], [750, 700], [900, 770]].forEach(([x, y], i) => sym('dollar', x, y, 30, t, tb + 0.1 + i * 0.1, GREY)); }
 function v6(t) {
   const t0 = SENT[6], tr = WT(6, 5), tb = WT(6, 8), tn = WT(6, 12); bgE(t, 2);
   const hgt = lerp(80, 640, prog(t, tr - 0.3, tn + 0.3, 'io'));
@@ -179,9 +191,11 @@ function v6(t) {
     const r = rng(8); for (let i = 0; i < 9; i++) { const bx = 80 + i * 115 + (i > 3 ? 90 : 0); if (Math.abs(bx - CX) < 100) continue; building(bx, 90, 120 + r() * 160, 0.55, { y: VY, seed: i + 3, lit: 0.3 }); }
     building(CX, 150, hgt, 1, { y: VY, seed: 2, lit: 0.85, lw: 4 });
     pawn(CX, VY - hgt, { s: 0.9, arm: 160, armL: 160, col: GOLD, glowCol: GOLD });
+    euroRise(CX, VY - hgt - 80, t, tb, tn + 0.8, GOLD, 22, 260);
     floor();
   });
   const val = lerp(45000, 1000000, E.in(prog(t, tb, tn + 0.35)));
+  sym('chart', 860, 820, 32, t, tb, GOLD); sym('star', 880, 1000, 28, t, tn, GOLD); sym('key', 190, 1000, 28, t, WT(6, 5), GOLD);
   counter(80, 790, 'GEHALT', Math.round(val / 100) * 100, prog(t, t0 + 0.2, t0 + 0.5), { size: 64, color: t > tn ? GOLD : WH });
 }
 // 7 – Auf deiner Stärke aufbauen statt den Rest zu reparieren
@@ -191,9 +205,11 @@ function v7(t) {
     floor(); cone(260, 0.7); pawn(260, VY, { s: 1.1, arm: 130 });
     // goldener Grundstein + Turm aus Blöcken, die von oben einrasten
     const bx = 640; block(bx, VY - 45, 220, 90, GOLD, prog(t, tst - 0.2, tst + 0.1, 'back'));
+    if (t > tst) { SCOL = GOLD; icon('key', bx, VY - 45, 30, prog(t, tst, tst + 0.2)); SCOL = null; }
+    sym('star', bx, VY - 650, 34, t, tau + 1.1, GOLD);
     for (let k = 0; k < 5; k++) { const tk = tau + k * 0.22; const p = prog(t, tk, tk + 0.25, 'in'); if (p <= 0) continue; block(bx, lerp(VY - 900, VY - 135 - k * 90, p), 200 - k * 8, 86, GOLD, 1); }
     // der „Rest“: graue Bruchstücke fliegen weg
-    if (t < tr + 1.3) for (let k = 0; k < 5; k++) { const p = prog(t, tr + k * 0.08, tr + k * 0.08 + 0.8, 'in'); const x0 = 420 + k * 22, y0 = VY - 30 - (k % 2) * 40; block(x0 - p * (200 + k * 60), y0 + p * 400 - Math.sin(p * 3) * 120, 70, 44, GREY, 1 - p, p * (k + 1)); if (p > 0 && p < 0.5) xBadge(x0 - p * (200 + k * 60), y0 - 50, 1 - p * 2, 16); }
+    if (t < tr + 1.3) for (let k = 0; k < 5; k++) { const p = prog(t, tr + k * 0.08, tr + k * 0.08 + 0.8, 'in'); const x0 = 420 + k * 22, y0 = VY - 30 - (k % 2) * 40; block(x0 - p * (200 + k * 60), y0 + p * 400 - Math.sin(p * 3) * 120, 70, 44, GREY, 1 - p, p * (k + 1)); if (p > 0 && p < 0.5) xBadge(x0 - p * (200 + k * 60), y0 - 50, 1 - p * 2, 16); if (p < 1) { SCOL = GREY; icon('tool', x0 - p * (200 + k * 60), y0 + p * 400 - Math.sin(p * 3) * 120, 14, 1 - p); SCOL = null; } }
   });
 }
 // 8 – Reichtum keine Frage von Glück mehr → Schlussbild
@@ -203,6 +219,7 @@ function v8(t) {
   const fin = prog(t, tEnd, tEnd + 0.4, 'out');
   rays(CX, VY - 600, 0.5 + 0.5 * fin, t, '245,196,81');
   cam(CX, lerp(1000, 1040, prog(t, t0, DUR)), lerp(1.0, 0.92, prog(t, t0, DUR)), () => {
+    ['star', 'key', 'chart', 'heart', 'target', 'dollar'].forEach((k, i) => { const an = i / 6 * Math.PI * 2 + t * 0.6, R = 400; sym(k, CX + Math.cos(an) * R, VY - 330 + Math.sin(an) * R * 0.55, 28, t, tm + 0.05 + i * 0.05, GOLD, { float: 0 }); });
     floor();
     for (let k = 0; k < 6; k++) block(CX, VY - 45 - k * 90, 220 - k * 8, 86, GOLD, 1);
     pawn(CX, VY - 540, { s: 1.0, arm: 160, armL: 160, col: GOLD, glowCol: GOLD });
@@ -216,7 +233,20 @@ function v8(t) {
   if (t > tm) { const p = prog(t, tEnd, tEnd + 0.35, 'out'); if (p > 0) { text('BAU AUF DEINER', CX, 440, { size: 76, w: 900, alpha: p, ls: 3, glow: 'rgba(255,255,255,0.6)', glowSize: 24 }); text('STÄRKE AUF.', CX, 565, { size: 124, w: 900, alpha: p, color: GOLD, glow: GOLD, glowSize: 36, scale: lerp(1.25, 1, p) }); } }
 }
 
-const VS = [v0, v1, v2, v3, v4, v5, v6, v7, v8];
+/* ---------- Symbole: springen herein (zu groß → Einrasten), schweben leicht, farbiger Ring ---------- */
+function sym(kind, x, y, r, t, t0, col = WH, o = {}) {
+  if (t < t0) return; r *= 1.35; const p = prog(t, t0, t0 + 0.28, 'back'), out = o.t1 ? 1 - prog(t, o.t1, o.t1 + 0.25) : 1; const a = clamp(p * 2) * out * (o.a ?? 1); if (a <= 0) return;
+  const fy = y + Math.sin((t - t0) * 2.2 + x * 0.01) * (o.float ?? 8);
+  ctx.save(); ctx.translate(x, fy); const sc = lerp(0.3, 1, p); ctx.scale(sc, sc);
+  if (o.ring !== false) { ctx.globalAlpha = a; ctx.fillStyle = 'rgba(10,10,11,0.88)'; ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.shadowColor = col; ctx.shadowBlur = 18; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill(); ctx.stroke(); ctx.globalAlpha = 1; }
+  SCOL = col === WH ? null : col; icon(kind, 0, 0, r * 0.62, a); SCOL = null; ctx.restore();
+  // kleiner Ring-Impuls beim Erscheinen
+  const lt = t - t0; if (lt < 0.4 && o.ping !== false) { ctx.save(); ctx.globalAlpha = (1 - lt / 0.4) * 0.6 * out; ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, fy, r * (1 + lt * 2.5), 0, 7); ctx.stroke(); ctx.restore(); }
+}
+// aufsteigende €-Zeichen (Geldregen nach oben)
+function euroRise(x, y, t, t0, t1, col = GOLD, n = 14, spread = 160) { if (t < t0) return; const r = rng(31); for (let i = 0; i < n; i++) { const st = t0 + r() * (t1 - t0), d = t - st, dx = (r() - 0.5) * spread, sp = 260 + r() * 260, sz = 26 + r() * 26; if (d < 0 || d > 1.2) continue; text('€', x + dx + Math.sin(d * 5 + i) * 20, y - d * sp, { size: sz, w: 900, color: col, alpha: 1 - d / 1.2, glow: col, glowSize: 14 }); } }
+
+const VS = [v0, v1, v2, v3, v4, t => { v5(t); v5sym(t); }, v6, v7, v8];
 
 /* ---------- Glitch: horizontale Streifen des fertigen Bildes versetzen ---------- */
 function glitch(t, amt) {
