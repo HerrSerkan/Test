@@ -271,7 +271,7 @@ function render(t) {
   // Glitch kurz nach starken Treffern und an den Schnitten
   let gA = s && lt < 0.1 ? 1 - lt / 0.1 : 0; for (const [h, g] of HITS) { const d = t - h; if (g > 0.9 && d >= 0 && d < 0.12) gA = Math.max(gA, 1 - d / 0.12); }
   glitch(t, gA);
-  subLine(t); keyword(t);
+  keyword(t); // nur das große Schlagwort – keine zweite Untertitelzeile
   grainP(t, 0.045);
   // Schwarzblende am Ende
   const fo = prog(t, DUR - 0.6, DUR); if (fo > 0) { ctx.fillStyle = `rgba(0,0,0,${fo})`; ctx.fillRect(0, 0, W, H); }
