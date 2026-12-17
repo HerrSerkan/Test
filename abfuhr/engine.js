@@ -1,6 +1,6 @@
 // Axt in der Zielscheibe – 1:1-Nachbau, komplett per Keyframes auf Canvas (1080x1920, 30 fps)
 // render(t) zeichnet exakt das Bild zum Zeitpunkt t (Sekunden). Kein Zufall ohne Seed → deterministisch.
-const W = 1920, H = 1080, DUR = 35.6;
+const W = 1920, H = 1080, DUR = 38.4;
 const cv = document.getElementById('c');
 let ctx = cv.getContext('2d');
 const RED = '#ff2d4b', RED_GLOW = 'rgba(255,40,70,0.9)';
