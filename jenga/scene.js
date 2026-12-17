@@ -70,7 +70,7 @@ const I_ROWS = 15;
 function s0(t) {
   const t1 = SENT[1], tf = SENT[1] + 0.1, tn = WT(1, 3);
   blueRoom(t);
-  ctx.save(); ctx.translate(540, 1720); ctx.scale(1.5, 1.5); ctx.translate(-560, -1540);
+  ctx.save(); ctx.translate(540, 1590); ctx.scale(1.5, 1.5); ctx.translate(-560, -1540);
   const bx = 640, by = 1500, bw = 230, bh = 46;
   const fall = prog(t, tf, tf + 0.75, "in");
   const gone = [[3, 0], [6, 0], [9, 0]]; // seitlich gezogene Lücken
@@ -214,8 +214,14 @@ function sBack(t) {
 }
 
 const SCENES = [[0, s0], [2, s2], [3, sTower], [11, sBrain], [13, sDays], [16, sFall], [19, sBack]];
+// TikTok-Sicherheitsbereich: Bühne leicht verkleinert und nach oben/links gerückt,
+// damit unten (Beschreibung) und rechts (Buttons) nichts verdeckt wird. Hintergründe füllen weiter das ganze Bild.
+const TT = { s: 0.9, px: 450, py: 300 };
+const _fillRect = ctx.fillRect.bind(ctx);
+ctx.fillRect = (x, y, w, h) => (x === 0 && y === 0 && w === W && h === H) ? _fillRect(-800, -800, W + 1600, H + 1600) : _fillRect(x, y, w, h);
 function render(t) {
-  ctx.save(); let f = SCENES[0][1];
+  ctx.setTransform(1, 0, 0, 1, 0, 0); _fillRect(0, 0, W, H);
+  ctx.save(); ctx.translate(TT.px, TT.py); ctx.scale(TT.s, TT.s); ctx.translate(-TT.px, -TT.py); let f = SCENES[0][1];
   for (const [i, fn] of SCENES) if (t >= (i === 0 ? 0 : SENT[i] - 0.06)) f = fn;
   f(t); ctx.restore();
 }

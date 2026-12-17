@@ -50,7 +50,7 @@ function pawn(x, y, o = {}) {
 
 /* ---------- Beschriftung ---------- */
 function pill(x, y, str, a, o = {}) {
-  if (a <= 0) return; const size = o.size || 22; ctx.save(); ctx.translate(x, y); const sc = lerp(0.75, 1, E.back(clamp(a))); ctx.scale(sc, sc); ctx.globalAlpha *= clamp(a * 1.6);
+  if (a <= 0) return; const size = tsz(o.size || 22); ctx.save(); ctx.translate(x, y); const sc = lerp(0.75, 1, E.back(clamp(a))); ctx.scale(sc, sc); ctx.globalAlpha *= clamp(a * 1.6);
   ctx.font = `800 ${size}px M`; ctx.letterSpacing = '4px'; const w = ctx.measureText(str).width + size * 2.0, h = size * 1.9;
   ctx.fillStyle = '#f4f4f4'; ctx.shadowColor = 'rgba(255,255,255,0.9)'; ctx.shadowBlur = 30; ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, h / 2); ctx.fill();
   ctx.shadowBlur = 0; ctx.fillStyle = '#1d1d1f'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(str, 2, 2); ctx.restore();

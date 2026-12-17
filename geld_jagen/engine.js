@@ -39,8 +39,10 @@ function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 
 function font(size, w = 800) { return `${w} ${size}px M`; }
 function fitSize(str, size, w, maxW) { ctx.font = font(size, w); const m = ctx.measureText(str).width; return m > maxW ? size * maxW / m : size; }
 // Text mit optionalem Pop (Skalierung), Unschärfe, Glow
+// TikTok: im Querformat wird das Bild auf dem Handy stark verkleinert – kleine Schrift wird angehoben
+const tsz = s => s < 50 ? s + (50 - s) * 0.5 : s * 1.08;
 function text(str, x, y, o = {}) {
-  const size = o.size || 80, w = o.w || 800;
+  const size = tsz(o.size || 80), w = o.w || 800;
   ctx.save();
   ctx.globalAlpha *= (o.alpha ?? 1);
   ctx.translate(x, y);
@@ -62,7 +64,7 @@ function text(str, x, y, o = {}) {
   }
   ctx.restore();
 }
-function textW(str, size, w = 800, fam, ls) { ctx.save(); ctx.font = fam ? fontSpec(fam, size) : font(size, w); if (ls) ctx.letterSpacing = ls + 'px'; const m = ctx.measureText(str).width; ctx.restore(); return m; }
+function textW(str, size, w = 800, fam, ls) { size = tsz(size); ctx.save(); ctx.font = fam ? fontSpec(fam, size) : font(size, w); if (ls) ctx.letterSpacing = ls + 'px'; const m = ctx.measureText(str).width; ctx.restore(); return m; }
 
 // Schlagwort-Pop: groß + unscharf → scharf, mit rotem Kreis-Burst
 function popText(str, x, y, t, t0, o = {}) {
