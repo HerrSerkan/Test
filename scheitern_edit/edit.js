@@ -108,8 +108,9 @@ function ctaScene(t, t0, tC, col = GOLD) {
   bubbleI(CX - 60, 1020, 2.4 * a, col, clamp(a), t);
   if (t > tC) {
     const p = prog(t, tC, tC + 0.45, 'out'); ctx.save(); lineStyle(col, 9, 1); ctx.setLineDash([22, 16]); ctx.lineDashOffset = -t * 60;
-    const x0 = CX + 140, y0 = 1080, x1 = 900, y1 = 1170; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(lerp(x0, 860, p), lerp(y0, 960, p), lerp(x0, x1, p), lerp(y0, y1, p)); ctx.stroke(); ctx.setLineDash([]);
-    if (p > 0.9) { ctx.translate(x1, y1); ctx.rotate(1.25); ctx.beginPath(); ctx.moveTo(-22, -30); ctx.lineTo(0, 0); ctx.lineTo(22, -30); ctx.stroke(); }
+    const x0 = CX + 140, y0 = 1080, cx = lerp(x0, 820, p), cy = lerp(y0, 990, p), ex = lerp(x0, 948, p), ey = lerp(y0, 1162, p); ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(cx, cy, ex, ey); ctx.stroke(); ctx.setLineDash([]);
+    // Pfeilspitze genau am Linienende, ausgerichtet an der Tangente der Kurve
+    if (p > 0.9) { ctx.globalAlpha = clamp((p - 0.9) * 10); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.translate(ex, ey); ctx.rotate(Math.atan2(ey - cy, ex - cx) - Math.PI / 2); ctx.beginPath(); ctx.moveTo(-22, -30); ctx.lineTo(0, 0); ctx.lineTo(22, -30); ctx.stroke(); }
     ctx.restore();
     const pulse = 0.5 + 0.5 * Math.sin(t * 9); ctx.save(); ctx.globalAlpha = 0.5 * pulse * p; lineStyle(col, 4); ctx.beginPath(); ctx.arc(1015, 1185, 55 + pulse * 10, 0, 7); ctx.stroke(); ctx.restore();
   }
