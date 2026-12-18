@@ -9,6 +9,8 @@
   - `tor`, `schild`, `bewohner` (Zähler), `baustelle` (leerer Platz mit „?“ für die Abstimmung)
   - `normalien` (graue Nachbarstadt), `ausrede` (rote Ausreden-Blase)
 - `stand.js` – Stand der Stadt: Bewohnerzahl pro Folge und Liste aller Gebäude (Folge, Typ, Name, Icon, wer es gewünscht hat).
+- `werkzeuge/` – Stimme (voice.py, finish.py, check.py), Kontaktbogen (sheet.sh), Soundeffekte (sfx/).
+- `PROMPT_NEUER_CHAT.md` – fertiger Prompt, um die Serie in einem neuen Chat weiterzuführen.
 - `folgeNN/` – nur das, was pro Folge neu ist: sprechertext.txt, words.js, dauer.js, scene.js, audio.py, render.js/stills.js, Video.
 
 ## Feste Folgen-Struktur (~30 s)
